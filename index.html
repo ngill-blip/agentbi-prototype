@@ -75,6 +75,11 @@ body { font-family: var(--sans); background: var(--paper); color: var(--ink); -w
 .btn-primary:hover { opacity:0.85; }
 .btn-secondary { font-family:var(--mono); font-size:11px; letter-spacing:0.4px; text-transform:uppercase; padding:11px 22px; background:none; color:var(--ink); border:1px solid var(--rule2); border-radius:3px; cursor:pointer; transition:all .15s; }
 .btn-secondary:hover { background:var(--paper2); }
+.demo-bar { margin-top:22px; padding-top:18px; border-top:1px solid var(--rule); display:flex; align-items:center; flex-wrap:wrap; gap:14px; }
+.demo-bar-label { font-family:var(--mono); font-size:10px; letter-spacing:0.5px; text-transform:uppercase; color:var(--ink3); }
+.demo-link { font-family:var(--mono); font-size:11px; letter-spacing:0.3px; padding:9px 16px; border-radius:3px; background:var(--orange); color:#fff; text-decoration:none; transition:opacity .15s; }
+.demo-link:hover { opacity:0.85; }
+.demo-link.alt { background:var(--ink); }
 
 /* Hero mock phone */
 .hero-right { display:flex; justify-content:center; }
@@ -392,6 +397,11 @@ footer { border-top:2px solid var(--ink); padding:18px 48px; display:flex; align
       <div class="hero-ctas">
         <button class="btn-primary" onclick="showView('agribusiness', document.querySelectorAll('.nav-pill')[1])">Agribusiness flow →</button>
         <button class="btn-secondary" onclick="showView('agent', document.querySelectorAll('.nav-pill')[2])">Agent flow →</button>
+      </div>
+      <div class="demo-bar">
+        <span class="demo-bar-label">▶ Try the live demos</span>
+        <a class="demo-link" href="https://ngill-blip.github.io/agentbi-demo/#agent" target="_blank" rel="noopener">Agent mobile app ↗</a>
+        <a class="demo-link alt" href="https://ngill-blip.github.io/agentbi-demo/#dashboard" target="_blank" rel="noopener">Business dashboard ↗</a>
       </div>
     </div>
     <div class="hero-right">
