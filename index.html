@@ -3,1158 +3,456 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AgentBI — Field Workforce Intelligence</title>
+<title>AgentBI — Linking Agricultural Agents to Businesses</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,700;1,400;1,500&family=JetBrains+Mono:wght@400;500;600&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,700;1,400&family=JetBrains+Mono:wght@400;500;600&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
 :root {
   --paper: #faf8f4;
-  --paper2: #f4f1eb;
-  --ink: #111008;
-  --ink2: #3d3a32;
+  --paper2: #f2ede4;
+  --ink: #0f0e09;
+  --ink2: #3a3730;
   --ink3: #7a766a;
-  --ink4: #b5b0a4;
-  --rule: #e2ddd5;
-  --rule2: #ccc8bf;
-  --red: #b02d1e;
-  --red-tint: #faf0ee;
-  --amber: #8a6200;
+  --ink4: #b8b2a6;
+  --rule: #e0dbd2;
+  --rule2: #c8c2b6;
+  --orange: #e04e1e;
+  --orange-tint: #fdf2ee;
+  --green: #1a6b3a;
+  --green-tint: #eef7f2;
+  --green-mid: #2e7d4f;
+  --navy: #1a2d52;
+  --navy-tint: #eef1f8;
+  --amber: #8a6000;
   --amber-tint: #fdf8ec;
-  --green: #2d6b40;
-  --green-tint: #eef6f1;
-  --serif: 'Playfair Display', Georgia, 'Times New Roman', serif;
+  --red: #b02d1e;
+  --serif: 'Playfair Display', Georgia, serif;
   --mono: 'JetBrains Mono', 'Courier New', monospace;
-  --sans: 'Inter', system-ui, -apple-system, sans-serif;
+  --sans: 'Inter', system-ui, sans-serif;
+  --phone-w: 320px;
+  --phone-h: 580px;
+  --r: 8px;
 }
-
 * { box-sizing: border-box; margin: 0; padding: 0; }
-
 html { scroll-behavior: smooth; }
+body { font-family: var(--sans); background: var(--paper); color: var(--ink); -webkit-font-smoothing: antialiased; min-height: 100vh; }
 
-body {
-  font-family: var(--sans);
-  background: var(--paper);
-  color: var(--ink);
-  min-height: 100vh;
-  font-size: 14px;
-  line-height: 1.6;
-  -webkit-font-smoothing: antialiased;
-}
-
-/* ── PAGE LOAD ─────────────────────────────────────────── */
-.page-load {
-  position: fixed;
-  inset: 0;
-  background: var(--paper);
-  z-index: 9999;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  animation: fadeOut 0.5s ease 0.8s forwards;
-}
-
-.page-load-inner {
-  font-family: var(--serif);
-  font-size: 22px;
-  color: var(--ink2);
-  letter-spacing: -0.3px;
-}
-
-.page-load-inner em {
-  font-style: italic;
-  color: var(--ink3);
-}
-
-@keyframes fadeOut {
-  to { opacity: 0; pointer-events: none; }
-}
+/* ── LOAD ──────────────────────────────────────────────── */
+.loader { position:fixed; inset:0; background:var(--paper); z-index:9999; display:flex; align-items:center; justify-content:center; animation: fadeOut 0.4s ease 0.9s forwards; }
+.loader-text { font-family:var(--serif); font-size:20px; color:var(--ink2); }
+.loader-text em { font-style:italic; color:var(--ink3); }
+@keyframes fadeOut { to { opacity:0; pointer-events:none; } }
 
 /* ── MASTHEAD ──────────────────────────────────────────── */
-.masthead {
-  border-bottom: 2px solid var(--ink);
-  padding: 18px 48px 14px;
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 24px;
-}
+.masthead { border-bottom:2px solid var(--ink); padding:16px 48px; display:flex; align-items:center; justify-content:space-between; position:sticky; top:0; background:var(--paper); z-index:100; }
+.brand { display:flex; align-items:center; gap:10px; }
+.brand-wordmark { font-family:var(--serif); font-size:22px; font-weight:700; letter-spacing:-0.3px; }
+.brand-divider { width:1px; height:18px; background:var(--rule2); }
+.brand-sub { font-family:var(--mono); font-size:9px; color:var(--ink3); letter-spacing:0.8px; text-transform:uppercase; }
 
-.masthead-brand {
-  display: flex;
-  align-items: baseline;
-  gap: 10px;
-}
+.nav-pills { display:flex; border:1px solid var(--rule2); border-radius:4px; overflow:hidden; }
+.nav-pill { font-family:var(--mono); font-size:10px; letter-spacing:0.4px; text-transform:uppercase; padding:7px 16px; background:none; border:none; border-right:1px solid var(--rule2); cursor:pointer; color:var(--ink3); transition:all .15s; }
+.nav-pill:last-child { border-right:none; }
+.nav-pill:hover { background:var(--paper2); color:var(--ink); }
+.nav-pill.active { background:var(--ink); color:var(--paper); }
 
-.masthead-title {
-  font-family: var(--serif);
-  font-size: 24px;
-  font-weight: 700;
-  letter-spacing: -0.5px;
-  line-height: 1;
-}
-
-.masthead-sep {
-  width: 1px;
-  height: 20px;
-  background: var(--rule2);
-  align-self: center;
-}
-
-.masthead-sub {
-  font-family: var(--mono);
-  font-size: 10px;
-  color: var(--ink3);
-  letter-spacing: 0.5px;
-  text-transform: uppercase;
-}
-
-.masthead-nav {
-  display: flex;
-  gap: 0;
-  border: 1px solid var(--rule2);
-  border-radius: 4px;
-  overflow: hidden;
-}
-
-.nav-btn {
-  font-family: var(--mono);
-  font-size: 10px;
-  letter-spacing: 0.4px;
-  text-transform: uppercase;
-  padding: 7px 16px;
-  background: none;
-  border: none;
-  border-right: 1px solid var(--rule2);
-  cursor: pointer;
-  color: var(--ink3);
-  transition: all 0.15s;
-  font-family: var(--mono);
-}
-
-.nav-btn:last-child { border-right: none; }
-.nav-btn:hover { background: var(--paper2); color: var(--ink); }
-.nav-btn.active { background: var(--ink); color: var(--paper); }
-
-.masthead-meta {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-}
-
-.live-indicator {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-family: var(--mono);
-  font-size: 10px;
-  color: var(--green);
-  letter-spacing: 0.5px;
-}
-
-.live-dot {
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: var(--green);
-  animation: blink 2.5s ease-in-out infinite;
-}
-
-@keyframes blink {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.3; }
-}
-
-.context-chip {
-  font-family: var(--mono);
-  font-size: 10px;
-  color: var(--ink3);
-  letter-spacing: 0.4px;
-}
-
-/* ── LAYOUT ────────────────────────────────────────────── */
-.view { display: none; }
-.view.active { display: block; }
-
-.container {
-  max-width: 1240px;
-  margin: 0 auto;
-  padding: 0 48px;
-}
+.masthead-tag { font-family:var(--mono); font-size:9px; color:var(--ink3); letter-spacing:0.5px; }
 
 /* ── VIEWS ─────────────────────────────────────────────── */
-
-/* ── OVERVIEW ──────────────────────────────────────────── */
-
-.overview-hero {
-  border-bottom: 1px solid var(--rule);
-  padding: 52px 48px 44px;
-  max-width: 1240px;
-  margin: 0 auto;
-}
-
-.eyebrow {
-  font-family: var(--mono);
-  font-size: 10px;
-  letter-spacing: 1px;
-  text-transform: uppercase;
-  color: var(--ink3);
-  margin-bottom: 16px;
-}
-
-.hero-headline {
-  font-family: var(--serif);
-  font-size: 42px;
-  font-weight: 400;
-  line-height: 1.18;
-  letter-spacing: -1px;
-  max-width: 700px;
-  margin-bottom: 20px;
-}
-
-.hero-headline em {
-  font-style: italic;
-  color: var(--ink2);
-}
-
-.hero-body {
-  font-size: 15px;
-  line-height: 1.7;
-  color: var(--ink2);
-  max-width: 580px;
-  margin-bottom: 36px;
-}
-
-.hero-stats-row {
-  display: flex;
-  gap: 0;
-  border-top: 1px solid var(--rule);
-  border-bottom: 1px solid var(--rule);
-}
-
-.hero-stat {
-  padding: 20px 32px 18px;
-  border-right: 1px solid var(--rule);
-}
-
-.hero-stat:last-child { border-right: none; }
-
-.hero-stat-num {
-  font-family: var(--mono);
-  font-size: 36px;
-  font-weight: 600;
-  letter-spacing: -2px;
-  line-height: 1;
-  margin-bottom: 4px;
-}
-
-.hero-stat-label {
-  font-family: var(--mono);
-  font-size: 10px;
-  letter-spacing: 0.5px;
-  text-transform: uppercase;
-  color: var(--ink3);
-}
-
-/* ── KPI STRIP ─────────────────────────────────────────── */
-.kpi-strip {
-  border-bottom: 1px solid var(--rule);
-  display: flex;
-}
-
-.kpi-cell {
-  flex: 1;
-  padding: 28px 36px 24px;
-  border-right: 1px solid var(--rule);
-}
-
-.kpi-cell:last-child { border-right: none; }
-
-.kpi-label {
-  font-family: var(--mono);
-  font-size: 10px;
-  letter-spacing: 0.6px;
-  text-transform: uppercase;
-  color: var(--ink3);
-  margin-bottom: 10px;
-}
-
-.kpi-number {
-  font-family: var(--mono);
-  font-size: 44px;
-  font-weight: 600;
-  letter-spacing: -2.5px;
-  line-height: 1;
-  margin-bottom: 6px;
-}
-
-.kpi-delta {
-  font-size: 12px;
-  color: var(--ink3);
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  margin-bottom: 12px;
-}
-
-.delta-up { color: var(--green); }
-.delta-down { color: var(--red); }
-.delta-warn { color: var(--amber); }
-
-.kpi-track {
-  height: 2px;
-  background: var(--rule);
-}
-
-.kpi-fill {
-  height: 100%;
-  background: var(--ink);
-  transition: width 1.4s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-.kpi-fill.warn { background: var(--amber); }
-.kpi-fill.crit { background: var(--red); }
-
-/* ── TWO-COL ───────────────────────────────────────────── */
-.two-col {
-  display: grid;
-  grid-template-columns: 3fr 2fr;
-  border-bottom: 1px solid var(--rule);
-}
-
-.col-main { border-right: 1px solid var(--rule); }
-
-.section-header {
-  padding: 24px 36px 18px;
-  border-bottom: 1px solid var(--rule);
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-}
-
-.section-title {
-  font-family: var(--serif);
-  font-size: 17px;
-  font-weight: 500;
-  letter-spacing: -0.2px;
-}
-
-.section-hint {
-  font-family: var(--mono);
-  font-size: 10px;
-  color: var(--ink3);
-  letter-spacing: 0.4px;
-}
-
-.section-body { padding: 28px 36px; }
-
-.chart-wrap {
-  position: relative;
-  height: 220px;
-}
-
-/* ── RISK LIST ─────────────────────────────────────────── */
-.risk-entry {
-  padding: 14px 36px;
-  border-bottom: 1px solid var(--rule);
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  cursor: pointer;
-  transition: background 0.1s;
-}
-
-.risk-entry:hover { background: var(--paper2); }
-.risk-entry:last-child { border-bottom: none; }
-
-.risk-initials {
-  font-family: var(--mono);
-  font-size: 10px;
-  font-weight: 600;
-  letter-spacing: 0.5px;
-  width: 32px;
-  height: 32px;
-  border: 1px solid var(--rule2);
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  color: var(--ink2);
-}
-
-.risk-info { flex: 1; min-width: 0; }
-
-.risk-name {
-  font-size: 13px;
-  font-weight: 500;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.risk-detail {
-  font-family: var(--mono);
-  font-size: 10px;
-  color: var(--ink3);
-  margin-top: 2px;
-  letter-spacing: 0.2px;
-}
-
-.risk-pct {
-  font-family: var(--mono);
-  font-size: 13px;
-  font-weight: 600;
-  flex-shrink: 0;
-}
-
-.risk-pct.high { color: var(--red); }
-.risk-pct.med  { color: var(--amber); }
-.risk-pct.low  { color: var(--green); }
-
-/* ── REGION GRID ───────────────────────────────────────── */
-.region-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 13px;
-}
-
-.region-table td {
-  padding: 10px 0;
-  border-bottom: 1px solid var(--rule);
-  vertical-align: middle;
-}
-
-.region-table tr:last-child td { border-bottom: none; }
-
-.region-name {
-  color: var(--ink2);
-  width: 90px;
-}
-
-.region-bar-cell { padding: 0 12px !important; }
-
-.region-track {
-  height: 2px;
-  background: var(--rule);
-  border-radius: 1px;
-  overflow: hidden;
-}
-
-.region-fill { height: 100%; }
-
-.region-pct {
-  font-family: var(--mono);
-  font-size: 12px;
-  font-weight: 600;
-  text-align: right;
-  width: 36px;
-}
-
-/* ── PROGRAMS VIEW ─────────────────────────────────────── */
-.programs-header {
-  padding: 48px 48px 32px;
-  border-bottom: 1px solid var(--rule);
-}
-
-.programs-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-}
-
-.prog-card {
-  padding: 28px 32px 24px;
-  border-right: 1px solid var(--rule);
-  border-bottom: 1px solid var(--rule);
-  cursor: pointer;
-  transition: background 0.1s;
-}
-
-.prog-card:hover { background: var(--paper2); }
-.prog-card:nth-child(3n) { border-right: none; }
-.prog-card:nth-child(4),
-.prog-card:nth-child(5),
-.prog-card:nth-child(6) { border-bottom: none; }
-
-.prog-icon {
-  font-size: 24px;
-  margin-bottom: 14px;
-  line-height: 1;
-}
-
-.prog-name {
-  font-family: var(--serif);
-  font-size: 16px;
-  font-weight: 500;
-  line-height: 1.3;
-  margin-bottom: 4px;
-}
-
-.prog-sub {
-  font-family: var(--mono);
-  font-size: 10px;
-  letter-spacing: 0.3px;
-  color: var(--ink3);
-  margin-bottom: 20px;
-}
-
-.prog-stats-row {
-  display: flex;
-  gap: 20px;
-}
-
-.prog-stat { }
-
-.prog-stat-lbl {
-  font-family: var(--mono);
-  font-size: 9px;
-  letter-spacing: 0.6px;
-  text-transform: uppercase;
-  color: var(--ink4);
-  margin-bottom: 3px;
-}
-
-.prog-stat-val {
-  font-family: var(--mono);
-  font-size: 22px;
-  font-weight: 600;
-  letter-spacing: -1px;
-  line-height: 1;
-}
-
-/* ── AGENTS VIEW ───────────────────────────────────────── */
-.agents-header {
-  padding: 48px 48px 28px;
-  border-bottom: 1px solid var(--rule);
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-}
-
-.filter-row {
-  padding: 12px 48px;
-  border-bottom: 1px solid var(--rule);
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.filter-lbl {
-  font-family: var(--mono);
-  font-size: 10px;
-  letter-spacing: 0.4px;
-  text-transform: uppercase;
-  color: var(--ink3);
-  margin-right: 4px;
-}
-
-.sel {
-  font-family: var(--mono);
-  font-size: 11px;
-  background: none;
-  border: 1px solid var(--rule2);
-  color: var(--ink);
-  padding: 5px 10px;
-  border-radius: 3px;
-  cursor: pointer;
-  letter-spacing: 0.2px;
-}
-
-.sel:focus { outline: none; border-color: var(--ink); }
-
-.search-box {
-  font-family: var(--mono);
-  font-size: 11px;
-  background: none;
-  border: 1px solid var(--rule2);
-  color: var(--ink);
-  padding: 5px 12px;
-  border-radius: 3px;
-  width: 200px;
-  letter-spacing: 0.2px;
-}
-
-.search-box::placeholder { color: var(--ink4); }
-.search-box:focus { outline: none; border-color: var(--ink); }
-.filter-spacer { flex: 1; }
-
-/* TABLE */
-.agent-table-wrap { overflow-x: auto; }
-
-.agent-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 13px;
-}
-
-.agent-table th {
-  font-family: var(--mono);
-  font-size: 9px;
-  letter-spacing: 0.7px;
-  text-transform: uppercase;
-  color: var(--ink3);
-  padding: 12px 24px;
-  text-align: left;
-  border-bottom: 1px solid var(--rule);
-  white-space: nowrap;
-  font-weight: 500;
-}
-
-.agent-table td {
-  padding: 13px 24px;
-  border-bottom: 1px solid var(--rule);
-  vertical-align: middle;
-}
-
-.agent-table tr:last-child td { border-bottom: none; }
-.agent-table tr:hover td { background: var(--paper2); }
-
-.agent-name-cell {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.a-init {
-  font-family: var(--mono);
-  font-size: 9px;
-  font-weight: 600;
-  letter-spacing: 0.3px;
-  width: 28px;
-  height: 28px;
-  border: 1px solid var(--rule2);
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  color: var(--ink3);
-}
-
-.badge {
-  display: inline-block;
-  font-family: var(--mono);
-  font-size: 9px;
-  letter-spacing: 0.5px;
-  text-transform: uppercase;
-  padding: 3px 7px;
-  border-radius: 2px;
-}
-
-.badge-active     { background: var(--green-tint);  color: var(--green); }
-.badge-risk       { background: var(--red-tint);    color: var(--red); }
-.badge-transition { background: var(--amber-tint);  color: var(--amber); }
-.badge-onboarding { background: var(--paper2);      color: var(--ink3); border: 1px solid var(--rule2); }
-
-.score-inline {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.score-track {
-  width: 60px;
-  height: 2px;
-  background: var(--rule);
-}
-
-.score-fill { height: 100%; }
-
-.mono-val {
-  font-family: var(--mono);
-  font-size: 12px;
-  font-weight: 600;
-}
-
-/* ── TRANSITIONS VIEW ──────────────────────────────────── */
-.transitions-header {
-  padding: 48px 48px 28px;
-  border-bottom: 1px solid var(--rule);
-}
-
-.t-meta-strip {
-  display: flex;
-  border-bottom: 1px solid var(--rule);
-}
-
-.t-meta-cell {
-  flex: 1;
-  padding: 22px 36px;
-  border-right: 1px solid var(--rule);
-}
-
-.t-meta-cell:last-child { border-right: none; }
-
-.t-meta-lbl {
-  font-family: var(--mono);
-  font-size: 10px;
-  letter-spacing: 0.5px;
-  text-transform: uppercase;
-  color: var(--ink3);
-  margin-bottom: 6px;
-}
-
-.t-meta-val {
-  font-family: var(--mono);
-  font-size: 32px;
-  font-weight: 600;
-  letter-spacing: -1.5px;
-  line-height: 1;
-}
-
-.t-two-col {
-  display: grid;
-  grid-template-columns: 3fr 2fr;
-}
-
-.funnel-row {
-  display: flex;
-  align-items: center;
-  padding: 18px 36px;
-  border-bottom: 1px solid var(--rule);
-  gap: 20px;
-}
-
-.funnel-row:last-child { border-bottom: none; }
-
-.funnel-step-num {
-  font-family: var(--mono);
-  font-size: 10px;
-  font-weight: 600;
-  color: var(--ink4);
-  width: 20px;
-  flex-shrink: 0;
-}
-
-.funnel-label { flex: 1; }
-
-.funnel-step-name {
-  font-size: 13px;
-  font-weight: 500;
-}
-
-.funnel-step-desc {
-  font-family: var(--mono);
-  font-size: 10px;
-  color: var(--ink3);
-  margin-top: 2px;
-  letter-spacing: 0.2px;
-}
-
-.funnel-right {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  width: 200px;
-  flex-shrink: 0;
-}
-
-.funnel-track {
-  flex: 1;
-  height: 2px;
-  background: var(--rule);
-}
-
-.funnel-bar { height: 100%; background: var(--ink); }
-
-.funnel-count {
-  font-family: var(--mono);
-  font-size: 12px;
-  font-weight: 600;
-  text-align: right;
-  width: 52px;
-  flex-shrink: 0;
-}
-
-/* ── WHY VIEW ──────────────────────────────────────────── */
-.why-header {
-  padding: 48px 48px 32px;
-  border-bottom: 1px solid var(--rule);
-}
-
-.why-two-col {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  border-bottom: 1px solid var(--rule);
-}
-
-.why-col {
-  border-right: 1px solid var(--rule);
-}
-
-.why-col:last-child { border-right: none; }
-
-.why-col-head {
-  padding: 18px 36px 16px;
-  border-bottom: 1px solid var(--rule);
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.why-col-title {
-  font-family: var(--mono);
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.5px;
-  text-transform: uppercase;
-}
-
-.why-row {
-  padding: 16px 36px;
-  border-bottom: 1px solid var(--rule);
-  display: flex;
-  gap: 12px;
-  font-size: 13px;
-  line-height: 1.6;
-}
-
-.why-row:last-child { border-bottom: none; }
-
-.why-glyph {
-  font-size: 14px;
-  flex-shrink: 0;
-  margin-top: 1px;
-  opacity: 0.7;
-}
-
-.why-bottom {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-}
-
-.why-bottom-col {
-  padding: 36px 48px;
-  border-right: 1px solid var(--rule);
-}
-
-.why-bottom-col:last-child { border-right: none; }
-
-.evidence-block {
-  padding: 16px 20px;
-  border-left: 2px solid var(--rule2);
-  margin-bottom: 14px;
-}
-
-.evidence-block:last-child { margin-bottom: 0; }
-.evidence-src {
-  font-family: var(--mono);
-  font-size: 10px;
-  color: var(--ink3);
-  letter-spacing: 0.3px;
-  margin-bottom: 6px;
-}
-
-.evidence-text { font-size: 13px; line-height: 1.65; color: var(--ink2); }
-
-.why-now-item {
-  display: flex;
-  gap: 14px;
-  margin-bottom: 24px;
-}
-
-.why-now-item:last-child { margin-bottom: 0; }
-
-.why-now-num {
-  font-family: var(--mono);
-  font-size: 11px;
-  font-weight: 600;
-  color: var(--ink3);
-  width: 20px;
-  flex-shrink: 0;
-  padding-top: 2px;
-}
-
-.why-now-name {
-  font-weight: 600;
-  margin-bottom: 5px;
-  font-size: 14px;
-}
-
-.why-now-body {
-  font-size: 13px;
-  color: var(--ink2);
-  line-height: 1.65;
-}
+.view { display:none; }
+.view.active { display:block; }
+
+/* ── HERO ──────────────────────────────────────────────── */
+.hero { padding:56px 48px 48px; border-bottom:1px solid var(--rule); display:grid; grid-template-columns:1fr 1fr; gap:48px; align-items:center; max-width:1280px; margin:0 auto; }
+.hero-left {}
+.eyebrow { font-family:var(--mono); font-size:10px; letter-spacing:1px; text-transform:uppercase; color:var(--ink3); margin-bottom:16px; }
+.hero-hl { font-family:var(--serif); font-size:44px; font-weight:400; line-height:1.15; letter-spacing:-1px; margin-bottom:20px; }
+.hero-hl em { font-style:italic; }
+.hero-body { font-size:15px; line-height:1.7; color:var(--ink2); margin-bottom:32px; max-width:480px; }
+.hero-ctas { display:flex; gap:12px; }
+.btn-primary { font-family:var(--mono); font-size:11px; letter-spacing:0.4px; text-transform:uppercase; padding:11px 22px; background:var(--ink); color:var(--paper); border:none; border-radius:3px; cursor:pointer; transition:opacity .15s; }
+.btn-primary:hover { opacity:0.85; }
+.btn-secondary { font-family:var(--mono); font-size:11px; letter-spacing:0.4px; text-transform:uppercase; padding:11px 22px; background:none; color:var(--ink); border:1px solid var(--rule2); border-radius:3px; cursor:pointer; transition:all .15s; }
+.btn-secondary:hover { background:var(--paper2); }
+
+/* Hero mock phone */
+.hero-right { display:flex; justify-content:center; }
+.phone-shell { width:240px; background:#fff; border-radius:28px; border:6px solid var(--ink); box-shadow:4px 4px 0 var(--ink); overflow:hidden; position:relative; }
+.phone-notch { height:24px; background:var(--ink); display:flex; align-items:center; justify-content:center; }
+.phone-notch-inner { width:60px; height:10px; background:#222; border-radius:5px; }
+.phone-screen { padding:20px 16px 16px; min-height:380px; display:flex; flex-direction:column; }
+.ps-logo { font-family:var(--mono); font-size:9px; font-weight:600; letter-spacing:0.5px; color:var(--green); margin-bottom:4px; display:flex; align-items:center; gap:5px; }
+.ps-logo-dot { width:6px; height:6px; background:var(--green); border-radius:50%; }
+.ps-tagline { font-size:15px; font-weight:600; line-height:1.3; margin-bottom:4px; }
+.ps-sub { font-size:10px; color:#666; margin-bottom:20px; }
+.ps-img { width:100%; height:100px; object-fit:cover; border-radius:8px; margin-bottom:16px; background:linear-gradient(135deg,#c8e6c9,#a5d6a7); display:flex; align-items:center; justify-content:center; font-size:32px; }
+.ps-btn-g { width:100%; padding:11px; background:var(--green); color:#fff; border:none; border-radius:6px; font-family:var(--sans); font-size:12px; font-weight:600; margin-bottom:8px; cursor:pointer; }
+.ps-btn-o { width:100%; padding:11px; background:var(--orange); color:#fff; border:none; border-radius:6px; font-family:var(--sans); font-size:12px; font-weight:600; margin-bottom:12px; cursor:pointer; }
+.ps-links { text-align:center; font-size:10px; color:#888; }
+
+/* ── WHAT BAR ──────────────────────────────────────────── */
+.what-bar { display:grid; grid-template-columns:repeat(3,1fr); border-bottom:1px solid var(--rule); }
+.what-cell { padding:28px 36px; border-right:1px solid var(--rule); }
+.what-cell:last-child { border-right:none; }
+.what-num { font-family:var(--mono); font-size:38px; font-weight:600; letter-spacing:-2px; margin-bottom:4px; }
+.what-label { font-family:var(--mono); font-size:10px; letter-spacing:0.5px; text-transform:uppercase; color:var(--ink3); margin-bottom:10px; }
+.what-desc { font-size:13px; color:var(--ink2); line-height:1.6; }
+
+/* ── SECTION HEADER ────────────────────────────────────── */
+.sec-head { padding:28px 48px 20px; border-bottom:1px solid var(--rule); display:flex; align-items:baseline; justify-content:space-between; }
+.sec-title { font-family:var(--serif); font-size:20px; font-weight:500; letter-spacing:-0.2px; }
+.sec-hint { font-family:var(--mono); font-size:10px; color:var(--ink3); }
+
+/* ── DEMO FRAME ────────────────────────────────────────── */
+.demo-frame { display:grid; grid-template-columns:1fr 380px; min-height:640px; border-bottom:1px solid var(--rule); }
+.demo-annotation { padding:40px 48px; border-right:1px solid var(--rule); }
+.demo-screen-wrap { padding:40px 32px; display:flex; justify-content:center; background:var(--paper2); }
+
+/* ── BEHAVIORAL ANNOTATION ─────────────────────────────── */
+.step-trail { display:flex; gap:0; margin-bottom:28px; flex-wrap:wrap; }
+.step-node { font-family:var(--mono); font-size:9px; letter-spacing:0.5px; text-transform:uppercase; padding:5px 10px; background:var(--paper2); border:1px solid var(--rule2); cursor:pointer; color:var(--ink3); transition:all .15s; }
+.step-node:first-child { border-radius:3px 0 0 3px; }
+.step-node:last-child { border-radius:0 3px 3px 0; border-left:none; }
+.step-node + .step-node { border-left:none; }
+.step-node.active { background:var(--ink); color:var(--paper); border-color:var(--ink); }
+
+.anno-step-label { font-family:var(--mono); font-size:10px; color:var(--ink3); letter-spacing:0.5px; text-transform:uppercase; margin-bottom:10px; }
+.anno-title { font-family:var(--serif); font-size:26px; font-weight:500; letter-spacing:-0.3px; line-height:1.25; margin-bottom:14px; }
+.anno-body { font-size:14px; line-height:1.7; color:var(--ink2); margin-bottom:20px; }
+
+.insight-block { background:var(--orange-tint); border-left:2px solid var(--orange); padding:14px 16px; border-radius:0 4px 4px 0; margin-bottom:14px; }
+.insight-label { font-family:var(--mono); font-size:9px; letter-spacing:0.6px; text-transform:uppercase; color:var(--orange); margin-bottom:5px; }
+.insight-text { font-size:13px; color:var(--ink2); line-height:1.65; }
+
+.tactic-block { background:var(--navy-tint); border-left:2px solid var(--navy); padding:14px 16px; border-radius:0 4px 4px 0; }
+.tactic-label { font-family:var(--mono); font-size:9px; letter-spacing:0.6px; text-transform:uppercase; color:var(--navy); margin-bottom:5px; }
+.tactic-text { font-size:13px; color:var(--ink2); line-height:1.65; }
+
+.anno-nav { display:flex; gap:10px; margin-top:24px; }
+
+/* ── PHONE MOCKUP ──────────────────────────────────────── */
+.phone { width:260px; background:#fff; border-radius:32px; border:5px solid #1a1a1a; box-shadow:6px 6px 0 var(--ink2); overflow:hidden; flex-shrink:0; }
+.phone-bar { height:28px; background:#1a1a1a; display:flex; align-items:center; justify-content:space-between; padding:0 16px; }
+.phone-time { font-family:var(--mono); font-size:9px; color:#fff; font-weight:600; }
+.phone-icons { font-size:8px; color:#fff; letter-spacing:2px; }
+.phone-content { min-height:480px; overflow:hidden; }
+
+/* App screens */
+.screen { display:none; min-height:480px; }
+.screen.active { display:block; }
+
+/* Agribusiness screens */
+.ab-header { background:#fff; padding:12px 14px 8px; border-bottom:1px solid #f0f0f0; }
+.ab-logo-row { display:flex; align-items:center; justify-content:space-between; margin-bottom:6px; }
+.ab-logo { font-family:var(--sans); font-size:13px; font-weight:700; color:var(--green); }
+.ab-logo span { color:var(--ink); }
+.ab-icons { display:flex; gap:12px; font-size:13px; color:#888; }
+.ab-nav { display:flex; gap:16px; }
+.ab-nav-item { font-size:10px; color:#888; padding-bottom:4px; }
+.ab-nav-item.active { color:var(--green); border-bottom:2px solid var(--green); font-weight:600; }
+.ab-body { padding:12px 14px; }
+.ab-page-title { font-size:15px; font-weight:700; margin-bottom:2px; }
+.ab-page-sub { font-size:10px; color:#888; margin-bottom:12px; }
+.ab-post-btn { width:100%; padding:9px; background:var(--green); color:#fff; border:none; border-radius:6px; font-size:11px; font-weight:600; margin-bottom:10px; cursor:pointer; }
+.ab-browse-btn { width:100%; padding:8px; background:none; border:1px solid #ddd; border-radius:6px; font-size:11px; color:#555; margin-bottom:12px; cursor:pointer; }
+.job-card { border:1px solid #eee; border-radius:8px; padding:10px 12px; margin-bottom:8px; }
+.job-card-row1 { display:flex; align-items:center; justify-content:space-between; margin-bottom:3px; }
+.job-title { font-size:12px; font-weight:600; }
+.job-status { font-size:9px; padding:2px 6px; border-radius:10px; }
+.job-status.active { background:#e8f5e9; color:var(--green); }
+.job-meta { font-size:10px; color:#888; margin-bottom:5px; }
+.job-tags { display:flex; gap:4px; flex-wrap:wrap; }
+.tag { font-size:9px; padding:2px 6px; background:#f5f5f5; border-radius:10px; color:#555; }
+.job-footer { display:flex; align-items:center; justify-content:space-between; margin-top:6px; }
+.job-apps { font-size:10px; color:#888; }
+.job-shortlist { font-size:10px; color:var(--green); font-weight:600; }
+
+/* Shortlist screen */
+.shortlist-header { padding:12px 14px; border-bottom:1px solid #f0f0f0; }
+.shortlist-title { font-size:14px; font-weight:700; margin-bottom:2px; }
+.shortlist-sub { font-size:10px; color:#888; margin-bottom:8px; }
+.shortlist-learn { font-size:10px; color:#888; background:#f9f9f9; padding:6px 8px; border-radius:4px; margin-bottom:8px; }
+.tab-row { display:flex; border:1px solid #eee; border-radius:6px; overflow:hidden; }
+.tab-item { flex:1; padding:6px; text-align:center; font-size:10px; font-weight:600; cursor:pointer; }
+.tab-item.active { background:var(--green); color:#fff; }
+.tab-item.plain { color:#888; }
+agent-card { display:block; }
+.agent-card { padding:10px 14px; border-bottom:1px solid #f5f5f5; }
+.agent-card-row1 { display:flex; align-items:flex-start; gap:8px; margin-bottom:4px; }
+.agent-init { width:28px; height:28px; border-radius:50%; background:var(--green); color:#fff; font-size:10px; font-weight:700; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+.agent-name-block { flex:1; }
+.agent-name { font-size:12px; font-weight:600; }
+.agent-role { font-size:10px; color:#888; }
+.match-pct { font-size:14px; font-weight:700; color:var(--green); }
+.signal-row { display:flex; gap:4px; flex-wrap:wrap; margin:4px 0; }
+.signal { font-size:9px; padding:2px 7px; border-radius:10px; }
+.signal.green { background:#e8f5e9; color:var(--green); }
+.signal.blue { background:#e3f2fd; color:#1565c0; }
+.agent-meta-row { display:flex; gap:8px; font-size:10px; color:#888; }
+.agent-card-footer { display:flex; gap:8px; margin-top:8px; }
+.btn-contact { flex:1; padding:7px; background:var(--green); color:#fff; border:none; border-radius:5px; font-size:10px; font-weight:600; cursor:pointer; }
+.btn-remove { padding:7px 10px; background:none; border:1px solid #ddd; border-radius:5px; font-size:10px; color:#888; cursor:pointer; }
+.see-why { font-size:9px; color:var(--green); cursor:pointer; }
+
+/* Agent profile */
+.ap-header { padding:12px 14px; border-bottom:1px solid #f0f0f0; }
+.ap-back { font-size:10px; color:#888; margin-bottom:8px; display:flex; align-items:center; gap:4px; }
+.ap-name-row { display:flex; align-items:center; gap:10px; margin-bottom:4px; }
+.ap-avatar { width:36px; height:36px; border-radius:50%; background:var(--green); color:#fff; font-size:12px; font-weight:700; display:flex; align-items:center; justify-content:center; }
+.ap-name { font-size:14px; font-weight:700; }
+.ap-role { font-size:11px; color:#888; }
+.ap-match { font-size:18px; font-weight:800; color:var(--green); }
+.ap-match-label { font-size:9px; color:#888; }
+.ap-body { padding:12px 14px; }
+.ap-section-title { font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; color:#888; margin-bottom:6px; margin-top:10px; }
+.ap-priority { display:flex; align-items:center; gap:6px; margin-bottom:4px; font-size:11px; }
+.ap-dots { display:flex; gap:2px; }
+.ap-dot { width:8px; height:8px; border-radius:2px; background:var(--green); }
+.ap-dot.empty { background:#eee; }
+.ap-exp-row { display:flex; justify-content:space-between; font-size:11px; padding:5px 0; border-bottom:1px solid #f5f5f5; }
+.ap-exp-val { color:#888; }
+.ap-cta-row { display:flex; gap:8px; margin-top:12px; }
+.ap-rec-by { font-size:10px; color:#888; display:flex; gap:4px; align-items:center; margin:8px 0; }
+.rec-tag { font-size:9px; padding:2px 6px; border-radius:10px; }
+.rec-tag.ab { background:#e8f5e9; color:var(--green); }
+.rec-tag.com { background:#e3f2fd; color:#1565c0; }
+
+/* Agent app screens */
+.ag-header { background:#fff; padding:12px 14px 8px; border-bottom:1px solid #f0f0f0; }
+.ag-header-top { display:flex; align-items:center; justify-content:space-between; margin-bottom:8px; }
+.ag-logo { font-size:13px; font-weight:700; color:var(--green); }
+.ag-logo span { color:var(--ink); }
+.lang-row { display:flex; gap:8px; }
+.lang-btn { font-size:9px; padding:2px 7px; border-radius:3px; border:1px solid #ddd; color:#888; cursor:pointer; }
+.lang-btn.active { background:var(--green); color:#fff; border-color:var(--green); }
+.for-biz { font-size:10px; color:var(--green); font-weight:600; }
+.ag-search { display:flex; align-items:center; gap:6px; background:#f5f5f5; border-radius:6px; padding:7px 10px; margin-bottom:8px; }
+.ag-search input { border:none; background:none; font-size:11px; flex:1; outline:none; color:var(--ink); }
+.ag-tabs { display:flex; gap:12px; overflow-x:auto; padding-bottom:2px; }
+.ag-tab { font-size:10px; font-weight:600; color:#888; padding:3px 8px; border-radius:10px; white-space:nowrap; cursor:pointer; }
+.ag-tab.active { background:var(--green); color:#fff; }
+.ag-body { padding:10px 14px; }
+.job-listing { padding:10px 12px; border:1px solid #eee; border-radius:8px; margin-bottom:8px; cursor:pointer; transition:border-color .15s; }
+.job-listing:hover { border-color:var(--green); }
+.jl-top { display:flex; align-items:flex-start; justify-content:space-between; margin-bottom:3px; }
+.jl-company { display:flex; align-items:center; gap:5px; margin-bottom:2px; }
+.jl-company-name { font-size:10px; color:var(--green); font-weight:600; }
+.jl-verified { font-size:9px; color:var(--green); }
+.jl-title { font-size:13px; font-weight:700; margin-bottom:3px; }
+.jl-signals { font-size:10px; color:#888; display:flex; gap:6px; flex-wrap:wrap; margin-bottom:5px; }
+.jl-signal { display:flex; align-items:center; gap:3px; }
+.jl-dot { width:6px; height:6px; border-radius:50%; }
+.jl-dot.green { background:var(--green); }
+.jl-tags { display:flex; gap:4px; flex-wrap:wrap; margin-bottom:5px; }
+.jl-tag { font-size:9px; padding:2px 7px; background:#f5f5f5; border-radius:10px; color:#666; }
+.jl-meta { font-size:10px; color:#888; display:flex; gap:10px; }
+.jl-salary { font-size:12px; font-weight:700; margin-top:4px; }
+.jl-apply-btn { width:100%; padding:9px; background:var(--green); color:#fff; border:none; border-radius:6px; font-size:11px; font-weight:600; cursor:pointer; margin-top:8px; }
+
+/* Profile steps */
+.step-header { padding:10px 14px; border-bottom:1px solid #f0f0f0; display:flex; align-items:center; justify-content:space-between; }
+.step-back { font-size:16px; color:#888; cursor:pointer; }
+.step-progress-bar { height:3px; background:#eee; margin-bottom:0; }
+.step-fill { height:100%; background:var(--green); transition:width .4s; }
+.step-body { padding:16px 14px; }
+.step-label { font-size:10px; color:var(--green); font-weight:600; letter-spacing:0.3px; margin-bottom:4px; }
+.step-q { font-size:15px; font-weight:700; line-height:1.3; margin-bottom:4px; }
+.step-sub { font-size:11px; color:#888; margin-bottom:14px; }
+.chip-grid { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:12px; }
+.chip { font-size:11px; padding:6px 12px; border:1px solid #ddd; border-radius:20px; cursor:pointer; color:#555; transition:all .15s; }
+.chip.selected { background:var(--green); color:#fff; border-color:var(--green); }
+.auto-save-note { font-size:10px; color:#aaa; text-align:center; margin-bottom:10px; }
+.step-continue-btn { width:100%; padding:11px; background:var(--green); color:#fff; border:none; border-radius:6px; font-size:12px; font-weight:600; cursor:pointer; }
+
+/* Knowledge check */
+.kc-header { padding:10px 14px 0; display:flex; align-items:center; justify-content:space-between; }
+.kc-back { font-size:16px; color:#888; }
+.kc-close { font-size:16px; color:#888; }
+.kc-label { font-family:var(--mono); font-size:9px; color:var(--orange); font-weight:600; letter-spacing:0.5px; margin-bottom:2px; padding: 0 14px; }
+.kc-progress { height:3px; background:#eee; margin:8px 14px; }
+.kc-fill { height:100%; background:var(--orange); }
+.kc-body { padding:12px 14px; background:#1a1a1a; min-height:400px; }
+.kc-q-num { font-size:10px; color:#888; margin-bottom:8px; }
+.kc-q { font-size:14px; font-weight:600; color:#fff; line-height:1.4; margin-bottom:16px; }
+.kc-option { border:1px solid #333; border-radius:8px; padding:10px 12px; margin-bottom:8px; cursor:pointer; color:#ddd; font-size:12px; transition:all .15s; }
+.kc-option:hover { border-color:#666; }
+.kc-option.selected { border-color:var(--orange); background:#2a1a10; color:#fff; }
+.kc-option.correct { border-color:var(--green-mid); background:#0a1f12; color:#fff; }
+.kc-submit { width:100%; padding:11px; background:var(--orange); color:#fff; border:none; border-radius:6px; font-size:12px; font-weight:600; cursor:pointer; margin-top:8px; }
+
+/* Match score */
+.match-screen { padding:16px 14px; text-align:center; }
+.match-nice { font-size:16px; font-weight:700; margin-bottom:4px; }
+.match-sub { font-size:11px; color:#888; margin-bottom:16px; }
+.match-circle-wrap { width:100px; height:100px; margin:0 auto 16px; position:relative; }
+.match-circle-svg { transform:rotate(-90deg); }
+.match-pct-big { position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); font-size:22px; font-weight:800; color:var(--green); }
+.match-improve { background:#f9f9f9; border-radius:8px; padding:12px; margin-bottom:12px; text-align:left; }
+.match-improve-title { font-size:12px; font-weight:600; margin-bottom:6px; display:flex; justify-content:space-between; }
+.match-row { display:flex; justify-content:space-between; font-size:11px; padding:4px 0; border-bottom:1px solid #f0f0f0; color:#555; }
+.match-row:last-child { border-bottom:none; }
+.match-check { color:var(--green); }
+.match-arrow { color:#bbb; }
+.match-submit-btn { width:100%; padding:11px; background:var(--green); color:#fff; border:none; border-radius:6px; font-size:12px; font-weight:600; cursor:pointer; }
+
+/* App sent */
+.sent-screen { padding:20px 14px; text-align:center; }
+.sent-check { width:48px; height:48px; background:var(--green); border-radius:50%; display:flex; align-items:center; justify-content:center; margin:0 auto 12px; font-size:22px; color:#fff; }
+.sent-title { font-size:16px; font-weight:700; margin-bottom:4px; }
+.sent-sub { font-size:11px; color:#888; margin-bottom:16px; line-height:1.5; }
+.sent-insights { background:var(--green-tint); border:1px solid #c8e6c9; border-radius:8px; padding:10px 12px; margin-bottom:12px; text-align:left; }
+.sent-insights-title { font-size:11px; font-weight:700; color:var(--green); margin-bottom:4px; }
+.sent-insights-body { font-size:10px; color:#555; line-height:1.5; }
+.sent-profile-btn { width:100%; padding:9px; background:var(--green); color:#fff; border:none; border-radius:6px; font-size:11px; font-weight:600; cursor:pointer; margin-bottom:8px; }
+.similar-title { font-size:12px; font-weight:700; text-align:left; margin-bottom:8px; }
+.similar-card { border:1px solid #eee; border-radius:8px; padding:8px 10px; text-align:left; margin-bottom:6px; }
+.similar-company { font-size:10px; color:var(--green); font-weight:600; display:flex; align-items:center; gap:4px; margin-bottom:2px; }
+.similar-title-text { font-size:12px; font-weight:600; margin-bottom:3px; }
+.see-more-btn { width:100%; padding:9px; background:none; border:1px solid #ddd; border-radius:6px; font-size:11px; color:#555; cursor:pointer; }
+
+/* ── WHY IT WORKS ──────────────────────────────────────── */
+.principles-grid { display:grid; grid-template-columns:repeat(3,1fr); border-bottom:1px solid var(--rule); }
+.principle-cell { padding:28px 32px; border-right:1px solid var(--rule); }
+.principle-cell:last-child { border-right:none; }
+.principle-num { font-family:var(--mono); font-size:11px; font-weight:600; color:var(--orange); margin-bottom:10px; }
+.principle-title { font-family:var(--serif); font-size:17px; font-weight:500; margin-bottom:8px; line-height:1.3; }
+.principle-body { font-size:13px; color:var(--ink2); line-height:1.65; }
+
+.behaviors-grid { display:grid; grid-template-columns:1fr 1fr 1fr; border-bottom:1px solid var(--rule); }
+.behavior-col { padding:28px 32px; border-right:1px solid var(--rule); }
+.behavior-col:last-child { border-right:none; }
+.behavior-num { width:28px; height:28px; border-radius:50%; background:var(--orange); color:#fff; font-family:var(--mono); font-size:11px; font-weight:600; display:flex; align-items:center; justify-content:center; margin-bottom:12px; }
+.behavior-title { font-family:var(--serif); font-size:16px; font-weight:500; margin-bottom:6px; }
+.behavior-quote { font-family:var(--serif); font-style:italic; font-size:14px; color:var(--ink2); line-height:1.6; margin-bottom:12px; border-left:2px solid var(--rule2); padding-left:12px; }
+.behavior-label { font-family:var(--mono); font-size:9px; letter-spacing:0.6px; text-transform:uppercase; color:var(--ink3); margin-bottom:4px; }
+.behavior-desc { font-size:12px; color:var(--ink2); line-height:1.6; }
+
+/* ── BOTTOM RULE ───────────────────────────────────────── */
+.hiring-funnel { padding:40px 48px; border-bottom:1px solid var(--rule); }
+.funnel-visual { display:grid; grid-template-columns:1fr 1fr 1fr; gap:1px; background:var(--rule); margin-top:24px; border:1px solid var(--rule); border-radius:6px; overflow:hidden; }
+.funnel-step { padding:20px 22px; background:var(--paper); }
+.funnel-step-tag { font-family:var(--mono); font-size:9px; letter-spacing:0.5px; text-transform:uppercase; margin-bottom:6px; }
+.funnel-step-title { font-size:14px; font-weight:600; margin-bottom:6px; }
+.funnel-step-body { font-size:12px; color:var(--ink2); line-height:1.6; margin-bottom:8px; }
+.funnel-risk { font-family:var(--mono); font-size:10px; color:var(--red); }
+.funnel-solve { font-family:var(--mono); font-size:10px; color:var(--green); font-weight:600; }
 
 /* ── FOOTER ────────────────────────────────────────────── */
-footer {
-  border-top: 2px solid var(--ink);
-  padding: 18px 48px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
+footer { border-top:2px solid var(--ink); padding:18px 48px; display:flex; align-items:center; justify-content:space-between; }
+.footer-brand { font-family:var(--serif); font-size:15px; font-weight:500; }
+.footer-meta { font-family:var(--mono); font-size:10px; color:var(--ink3); }
+.footer-demo { font-family:var(--mono); font-size:10px; color:var(--amber); border:1px solid currentColor; padding:3px 8px; border-radius:2px; }
 
-.footer-brand {
-  font-family: var(--serif);
-  font-size: 15px;
-  font-weight: 500;
-}
-
-.footer-meta {
-  font-family: var(--mono);
-  font-size: 10px;
-  color: var(--ink3);
-  letter-spacing: 0.4px;
-}
-
-.footer-demo {
-  font-family: var(--mono);
-  font-size: 10px;
-  color: var(--amber);
-  letter-spacing: 0.5px;
-  text-transform: uppercase;
-  border: 1px solid currentColor;
-  padding: 3px 8px;
-  border-radius: 2px;
-}
-
-/* ── CHART DEFAULTS ────────────────────────────────────── */
-canvas { display: block; }
-
-/* ── RESPONSIVE ────────────────────────────────────────── */
-@media (max-width: 900px) {
-  .masthead, .overview-hero, .container { padding-left: 24px; padding-right: 24px; }
-  .hero-headline { font-size: 30px; }
-  .kpi-strip { flex-wrap: wrap; }
-  .kpi-cell { flex: 0 0 50%; border-bottom: 1px solid var(--rule); }
-  .two-col { grid-template-columns: 1fr; }
-  .col-main { border-right: none; border-bottom: 1px solid var(--rule); }
-  .programs-grid { grid-template-columns: 1fr 1fr; }
-  .why-two-col, .t-two-col, .why-bottom { grid-template-columns: 1fr; }
-  .why-col { border-right: none; border-bottom: 1px solid var(--rule); }
-  footer { flex-direction: column; gap: 10px; text-align: center; }
-}
-
-@media (max-width: 600px) {
-  .programs-grid { grid-template-columns: 1fr; }
-  .prog-card:nth-child(2n) { border-right: 1px solid var(--rule); }
-  .masthead-nav { display: none; }
-  .hero-stats-row { flex-wrap: wrap; }
-  .t-meta-strip { flex-wrap: wrap; }
+@media (max-width:900px) {
+  .masthead { padding:12px 20px; }
+  .hero { grid-template-columns:1fr; padding:32px 24px; }
+  .hero-right { display:none; }
+  .what-bar { grid-template-columns:1fr; }
+  .what-cell { border-right:none; border-bottom:1px solid var(--rule); }
+  .demo-frame { grid-template-columns:1fr; }
+  .demo-screen-wrap { padding:24px; }
+  .principles-grid, .behaviors-grid, .funnel-visual { grid-template-columns:1fr; }
+  .principle-cell, .behavior-col, .funnel-step { border-right:none; border-bottom:1px solid var(--rule); }
+  .sec-head, .hiring-funnel { padding:20px 24px; }
+  footer { flex-direction:column; gap:8px; text-align:center; }
+  .nav-pills { display:none; }
 }
 </style>
 </head>
 <body>
 
-<!-- Page load screen -->
-<div class="page-load">
-  <div class="page-load-inner">AgentBI — <em>Field Workforce Intelligence</em></div>
-</div>
+<div class="loader"><div class="loader-text">AgentBI — <em>linking agricultural agents to businesses</em></div></div>
 
 <!-- ── MASTHEAD ─────────────────────────────────────────── -->
 <header class="masthead">
-  <div class="masthead-brand">
-    <div class="masthead-title">AgentBI</div>
-    <div class="masthead-sep"></div>
-    <div class="masthead-sub">Field Workforce Intelligence</div>
+  <div class="brand">
+    <div class="brand-wordmark">agentbi</div>
+    <div class="brand-divider"></div>
+    <div class="brand-sub">By Nate · Irrational Labs · Busara · CGIAR</div>
   </div>
-
-  <nav class="masthead-nav">
-    <button class="nav-btn active" onclick="showView('overview',this)">Overview</button>
-    <button class="nav-btn" onclick="showView('programs',this)">Programs</button>
-    <button class="nav-btn" onclick="showView('agents',this)">Agents</button>
-    <button class="nav-btn" onclick="showView('transitions',this)">Transitions</button>
-    <button class="nav-btn" onclick="showView('why',this)">The Problem</button>
+  <nav class="nav-pills">
+    <button class="nav-pill active" onclick="showView('overview',this)">Overview</button>
+    <button class="nav-pill" onclick="showView('agribusiness',this)">Agribusiness</button>
+    <button class="nav-pill" onclick="showView('agent',this)">Agent</button>
+    <button class="nav-pill" onclick="showView('why',this)">Why It Works</button>
   </nav>
-
-  <div class="masthead-meta">
-    <span class="context-chip">Apollo Agriculture · Kenya</span>
-    <span class="live-indicator"><span class="live-dot"></span> Live</span>
-  </div>
+  <div class="masthead-tag">Apollo Agriculture · Kenya · May 2026</div>
 </header>
 
 
-<!-- ══════════════════════ OVERVIEW ══════════════════════ -->
+<!-- ══════════════ OVERVIEW ══════════════ -->
 <div class="view active" id="view-overview">
 
-  <!-- Hero -->
-  <div class="overview-hero">
-    <div class="eyebrow">01 — Network Overview · May 2026</div>
-    <h1 class="hero-headline">Field workforce networks don't fail from lack of motivation. They fail because <em>no one can see them clearly enough</em> to act.</h1>
-    <p class="hero-body">AgentBI unifies onboarding, supervision, task completion, and incentives into a single operational layer — giving managers and funders real-time visibility across 2,847 agents and 6 active programs.</p>
-    <div class="hero-stats-row">
-      <div class="hero-stat">
-        <div class="hero-stat-num">2,847</div>
-        <div class="hero-stat-label">Active Agents</div>
+  <div class="hero">
+    <div class="hero-left">
+      <div class="eyebrow">AgentBI MVP · Behaviorally-grounded marketplace</div>
+      <h1 class="hero-hl">Linking agricultural<br>agents to businesses.<br><em>Based on evidence,<br>not referrals.</em></h1>
+      <p class="hero-body">Agribusinesses spend significant time finding, screening, and replacing agents — relying on informal referrals that favour known people over strong candidates. AgentBI is the trusted screening and matching layer between them.</p>
+      <div class="hero-ctas">
+        <button class="btn-primary" onclick="showView('agribusiness', document.querySelectorAll('.nav-pill')[1])">Agribusiness flow →</button>
+        <button class="btn-secondary" onclick="showView('agent', document.querySelectorAll('.nav-pill')[2])">Agent flow →</button>
       </div>
-      <div class="hero-stat">
-        <div class="hero-stat-num">6</div>
-        <div class="hero-stat-label">Programs</div>
-      </div>
-      <div class="hero-stat">
-        <div class="hero-stat-num">9</div>
-        <div class="hero-stat-label">Regions</div>
-      </div>
-      <div class="hero-stat">
-        <div class="hero-stat-num">47</div>
-        <div class="hero-stat-label">At-Risk Flags</div>
+    </div>
+    <div class="hero-right">
+      <div class="phone-shell">
+        <div class="phone-notch"><div class="phone-notch-inner"></div></div>
+        <div class="phone-screen">
+          <div class="ps-logo"><div class="ps-logo-dot"></div>agentbi</div>
+          <div class="ps-tagline">Linking agricultural agents to businesses.</div>
+          <div class="ps-sub">Irrational Labs · Busara · CGIAR</div>
+          <div class="ps-img">🌾</div>
+          <button class="ps-btn-g">Find Work</button>
+          <button class="ps-btn-o">Hire Agent</button>
+          <div class="ps-links">Log In / Sign up · Continue as a guest</div>
+        </div>
       </div>
     </div>
   </div>
 
-  <!-- KPI Strip -->
-  <div class="kpi-strip">
-    <div class="kpi-cell">
-      <div class="kpi-label">Active Agents</div>
-      <div class="kpi-number">2,847</div>
-      <div class="kpi-delta delta-up">↑ 142 from last month</div>
-      <div class="kpi-track"><div class="kpi-fill" style="width:82%"></div></div>
+  <div class="what-bar">
+    <div class="what-cell">
+      <div class="what-label">The core problem</div>
+      <div class="what-num">200→20</div>
+      <div class="what-desc">Agribusinesses like Seed Sasa screen 200 applicants down to 20 — through costly in-person training days. AgentBI collapses that to a curated shortlist before anyone travels.</div>
     </div>
-    <div class="kpi-cell">
-      <div class="kpi-label">Task Completion</div>
-      <div class="kpi-number">78%</div>
-      <div class="kpi-delta delta-up">↑ 4pp vs. 30-day avg</div>
-      <div class="kpi-track"><div class="kpi-fill" style="width:78%"></div></div>
+    <div class="what-cell">
+      <div class="what-label">The MVP focus</div>
+      <div class="what-num">Selection</div>
+      <div class="what-desc">One acute, recurring pain: helping agribusinesses identify and select better-matched agents. Selection combines high operational pain, recurring demand, natural data generation, and measurable outcomes.</div>
     </div>
-    <div class="kpi-cell">
-      <div class="kpi-label">Supervision Coverage</div>
-      <div class="kpi-number">64%</div>
-      <div class="kpi-delta delta-warn">↓ 3pp — 4 districts flagged</div>
-      <div class="kpi-track"><div class="kpi-fill warn" style="width:64%"></div></div>
-    </div>
-    <div class="kpi-cell">
-      <div class="kpi-label">Incentive Uptake</div>
-      <div class="kpi-number">71%</div>
-      <div class="kpi-delta delta-up">↑ 8pp — new structure working</div>
-      <div class="kpi-track"><div class="kpi-fill" style="width:71%"></div></div>
-    </div>
-    <div class="kpi-cell">
-      <div class="kpi-label">At-Risk Agents</div>
-      <div class="kpi-number" style="color:var(--red)">47</div>
-      <div class="kpi-delta delta-down">↑ 12 new flags this week</div>
-      <div class="kpi-track"><div class="kpi-fill crit" style="width:16%"></div></div>
+    <div class="what-cell">
+      <div class="what-label">The learning loop</div>
+      <div class="what-num">3 signals</div>
+      <div class="what-desc">Posting + applying populates the marketplace. Contacting a recommended agent validates the platform. The rehire question after assignment sharpens the next season's shortlist.</div>
     </div>
   </div>
 
-  <!-- Two-col: chart + risk -->
-  <div class="two-col">
-    <div class="col-main">
-      <div class="section-header">
-        <div class="section-title">Network Activity — Last 90 Days</div>
-        <div class="section-hint">Tasks · Supervision · Incentives</div>
+  <!-- Hiring funnel -->
+  <div class="hiring-funnel">
+    <div class="sec-title" style="font-family:var(--serif);font-size:20px;margin-bottom:6px">Where AgentBI fits in the hiring funnel</div>
+    <div style="font-size:13px;color:var(--ink2);margin-bottom:0"><em>Example from Seed Sasa. AgentBI solves Steps 1 and 2 — final selection stays with the agribusiness.</em></div>
+    <div class="funnel-visual">
+      <div class="funnel-step">
+        <div class="funnel-step-tag" style="color:var(--green)">Step 1 — Sourcing: 200</div>
+        <div class="funnel-step-title">Sourcing & first contact</div>
+        <div class="funnel-step-body">Sourced via referrals, posters, churches, and community networks. Pool includes many unqualified or weak-fit candidates.</div>
+        <div class="funnel-risk">Bias risk: referrals favour known people</div>
+        <div class="funnel-solve" style="margin-top:4px">✓ AgentBI opens sourcing beyond local networks</div>
       </div>
-      <div class="section-body">
-        <div class="chart-wrap"><canvas id="activityChart"></canvas></div>
+      <div class="funnel-step">
+        <div class="funnel-step-tag" style="color:var(--amber)">Step 2 — Screening: 120→30</div>
+        <div class="funnel-step-title">In-person training as screen</div>
+        <div class="funnel-step-body">Seed Sasa invites the full pool to training (~60% attend). Requires venues, comms, follow-up, and managing attendance.</div>
+        <div class="funnel-risk">Logistical nightmare — and cost-heavy</div>
+        <div class="funnel-solve" style="margin-top:4px">✓ AgentBI shortlists before anyone travels</div>
       </div>
-    </div>
-    <div class="col-side">
-      <div class="section-header">
-        <div class="section-title">At-Risk Agents</div>
-        <div class="section-hint">Dropout probability &gt;60%</div>
-      </div>
-      <div class="risk-entry">
-        <div class="risk-initials">AO</div>
-        <div class="risk-info">
-          <div class="risk-name">Agnes Ochieng</div>
-          <div class="risk-detail">Kisumu West · No supervisor contact 18d</div>
-        </div>
-        <div class="risk-pct high">87%</div>
-      </div>
-      <div class="risk-entry">
-        <div class="risk-initials">FN</div>
-        <div class="risk-info">
-          <div class="risk-name">Fatuma Njoroge</div>
-          <div class="risk-detail">Nakuru · Tasks &lt;30% for 3 weeks</div>
-        </div>
-        <div class="risk-pct high">82%</div>
-      </div>
-      <div class="risk-entry">
-        <div class="risk-initials">MK</div>
-        <div class="risk-info">
-          <div class="risk-name">Moses Kipchoge</div>
-          <div class="risk-detail">Eldoret North · Incentive missed 2×</div>
-        </div>
-        <div class="risk-pct med">74%</div>
-      </div>
-      <div class="risk-entry">
-        <div class="risk-initials">JO</div>
-        <div class="risk-info">
-          <div class="risk-name">James Otieno</div>
-          <div class="risk-detail">Siaya · Role transition stalled</div>
-        </div>
-        <div class="risk-pct med">68%</div>
-      </div>
-      <div class="risk-entry">
-        <div class="risk-initials">WM</div>
-        <div class="risk-info">
-          <div class="risk-name">Wambui Mwangi</div>
-          <div class="risk-detail">Meru · Onboarding incomplete 11d</div>
-        </div>
-        <div class="risk-pct med">61%</div>
-      </div>
-      <div class="risk-entry">
-        <div class="risk-initials">DK</div>
-        <div class="risk-info">
-          <div class="risk-name">Daniel Karanja</div>
-          <div class="risk-detail">Kiambu · Low task density, improving</div>
-        </div>
-        <div class="risk-pct low">41%</div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Region supervision -->
-  <div class="two-col" style="border-bottom:none">
-    <div class="col-main">
-      <div class="section-header">
-        <div class="section-title">Task Completion by Region</div>
-        <div class="section-hint">30-day window</div>
-      </div>
-      <div class="section-body">
-        <div class="chart-wrap" style="height:180px"><canvas id="regionChart"></canvas></div>
-      </div>
-    </div>
-    <div class="col-side">
-      <div class="section-header">
-        <div class="section-title">Supervision Health</div>
-        <div class="section-hint">% with visit in last 14 days</div>
-      </div>
-      <div class="section-body" style="padding-top:16px;padding-bottom:16px">
-        <table class="region-table">
-          <tr>
-            <td class="region-name">Nairobi</td>
-            <td class="region-bar-cell"><div class="region-track"><div class="region-fill" style="width:84%;background:var(--green)"></div></div></td>
-            <td class="region-pct mono-val" style="color:var(--green)">84%</td>
-          </tr>
-          <tr>
-            <td class="region-name">Mombasa</td>
-            <td class="region-bar-cell"><div class="region-track"><div class="region-fill" style="width:79%;background:var(--green)"></div></div></td>
-            <td class="region-pct mono-val" style="color:var(--green)">79%</td>
-          </tr>
-          <tr>
-            <td class="region-name">Kiambu</td>
-            <td class="region-bar-cell"><div class="region-track"><div class="region-fill" style="width:77%;background:var(--green)"></div></div></td>
-            <td class="region-pct mono-val" style="color:var(--green)">77%</td>
-          </tr>
-          <tr>
-            <td class="region-name">Nakuru</td>
-            <td class="region-bar-cell"><div class="region-track"><div class="region-fill" style="width:66%;background:var(--amber)"></div></div></td>
-            <td class="region-pct mono-val" style="color:var(--amber)">66%</td>
-          </tr>
-          <tr>
-            <td class="region-name">Kisumu</td>
-            <td class="region-bar-cell"><div class="region-track"><div class="region-fill" style="width:61%;background:var(--amber)"></div></div></td>
-            <td class="region-pct mono-val" style="color:var(--amber)">61%</td>
-          </tr>
-          <tr>
-            <td class="region-name">Eldoret</td>
-            <td class="region-bar-cell"><div class="region-track"><div class="region-fill" style="width:58%;background:var(--amber)"></div></div></td>
-            <td class="region-pct mono-val" style="color:var(--amber)">58%</td>
-          </tr>
-          <tr>
-            <td class="region-name">Siaya</td>
-            <td class="region-bar-cell"><div class="region-track"><div class="region-fill" style="width:41%;background:var(--red)"></div></div></td>
-            <td class="region-pct mono-val" style="color:var(--red)">41%</td>
-          </tr>
-          <tr>
-            <td class="region-name">Migori</td>
-            <td class="region-bar-cell"><div class="region-track"><div class="region-fill" style="width:38%;background:var(--red)"></div></div></td>
-            <td class="region-pct mono-val" style="color:var(--red)">38%</td>
-          </tr>
-        </table>
+      <div class="funnel-step">
+        <div class="funnel-step-tag" style="color:var(--orange)">Step 3 — Final selection: 30→20</div>
+        <div class="funnel-step-title">Interviews & community fit</div>
+        <div class="funnel-step-body">Assessed on communication, trust, and ability to mobilise farmers. Final picks based on direct interaction.</div>
+        <div class="funnel-risk">Human judgment is critical here</div>
+        <div style="font-family:var(--mono);font-size:10px;color:var(--ink3);margin-top:4px">AgentBI does not replace this step</div>
       </div>
     </div>
   </div>
@@ -1162,576 +460,731 @@ canvas { display: block; }
 </div>
 
 
-<!-- ══════════════════════ PROGRAMS ══════════════════════ -->
-<div class="view" id="view-programs">
-
-  <div class="programs-header container">
-    <div class="eyebrow">02 — Programs</div>
-    <h2 style="font-family:var(--serif);font-size:32px;font-weight:400;letter-spacing:-0.5px;margin-bottom:8px">Six active programs. One unified view.</h2>
-    <p style="color:var(--ink2);font-size:14px;max-width:500px">Agricultural input distribution, community health workforce, last-mile delivery — all running on AgentOS, all visible in AgentBI.</p>
-  </div>
-
-  <div class="programs-grid">
-    <div class="prog-card">
-      <div class="prog-icon">🌾</div>
-      <div class="prog-name">Apollo Agriculture Input Distribution</div>
-      <div class="prog-sub">Seed & fertiliser · Kenya · In beta</div>
-      <div class="prog-stats-row">
-        <div class="prog-stat">
-          <div class="prog-stat-lbl">Agents</div>
-          <div class="prog-stat-val">847</div>
-        </div>
-        <div class="prog-stat">
-          <div class="prog-stat-lbl">Task rate</div>
-          <div class="prog-stat-val">81%</div>
-        </div>
-        <div class="prog-stat">
-          <div class="prog-stat-lbl">At-risk</div>
-          <div class="prog-stat-val" style="color:var(--amber)">11</div>
-        </div>
-      </div>
-    </div>
-
-    <div class="prog-card">
-      <div class="prog-icon">🏥</div>
-      <div class="prog-name">Community Health Worker Network</div>
-      <div class="prog-sub">Integrated delivery · Sub-Saharan Africa</div>
-      <div class="prog-stats-row">
-        <div class="prog-stat">
-          <div class="prog-stat-lbl">Agents</div>
-          <div class="prog-stat-val">1,204</div>
-        </div>
-        <div class="prog-stat">
-          <div class="prog-stat-lbl">Task rate</div>
-          <div class="prog-stat-val">74%</div>
-        </div>
-        <div class="prog-stat">
-          <div class="prog-stat-lbl">At-risk</div>
-          <div class="prog-stat-val" style="color:var(--red)">23</div>
-        </div>
-      </div>
-    </div>
-
-    <div class="prog-card">
-      <div class="prog-icon">🔥</div>
-      <div class="prog-name">Clean Cooking Transition</div>
-      <div class="prog-sub">Distribution + carbon MRV · Kenya, Uganda</div>
-      <div class="prog-stats-row">
-        <div class="prog-stat">
-          <div class="prog-stat-lbl">Agents</div>
-          <div class="prog-stat-val">312</div>
-        </div>
-        <div class="prog-stat">
-          <div class="prog-stat-lbl">Task rate</div>
-          <div class="prog-stat-val">77%</div>
-        </div>
-        <div class="prog-stat">
-          <div class="prog-stat-lbl">At-risk</div>
-          <div class="prog-stat-val" style="color:var(--amber)">7</div>
-        </div>
-      </div>
-    </div>
-
-    <div class="prog-card">
-      <div class="prog-icon">📡</div>
-      <div class="prog-name">Last-Mile Distribution</div>
-      <div class="prog-sub">Rural consumer reach · Telecom partners</div>
-      <div class="prog-stats-row">
-        <div class="prog-stat">
-          <div class="prog-stat-lbl">Agents</div>
-          <div class="prog-stat-val">289</div>
-        </div>
-        <div class="prog-stat">
-          <div class="prog-stat-lbl">Task rate</div>
-          <div class="prog-stat-val">83%</div>
-        </div>
-        <div class="prog-stat">
-          <div class="prog-stat-lbl">At-risk</div>
-          <div class="prog-stat-val" style="color:var(--green)">4</div>
-        </div>
-      </div>
-    </div>
-
-    <div class="prog-card">
-      <div class="prog-icon">💊</div>
-      <div class="prog-name">HIV → Integrated Care Remobilisation</div>
-      <div class="prog-sub">PEPFAR wind-down · CHW redeployment</div>
-      <div class="prog-stats-row">
-        <div class="prog-stat">
-          <div class="prog-stat-lbl">Agents</div>
-          <div class="prog-stat-val" style="color:var(--amber)">148</div>
-        </div>
-        <div class="prog-stat">
-          <div class="prog-stat-lbl">Transition</div>
-          <div class="prog-stat-val" style="color:var(--amber)">61%</div>
-        </div>
-        <div class="prog-stat">
-          <div class="prog-stat-lbl">At-risk</div>
-          <div class="prog-stat-val" style="color:var(--red)">19</div>
-        </div>
-      </div>
-    </div>
-
-    <div class="prog-card">
-      <div class="prog-icon">🌱</div>
-      <div class="prog-name">Hybrid Seed Distribution</div>
-      <div class="prog-sub">Bayer partnership · Western Kenya · Piloting</div>
-      <div class="prog-stats-row">
-        <div class="prog-stat">
-          <div class="prog-stat-lbl">Agents</div>
-          <div class="prog-stat-val">47</div>
-        </div>
-        <div class="prog-stat">
-          <div class="prog-stat-lbl">Task rate</div>
-          <div class="prog-stat-val">88%</div>
-        </div>
-        <div class="prog-stat">
-          <div class="prog-stat-lbl">At-risk</div>
-          <div class="prog-stat-val" style="color:var(--green)">0</div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Incentive chart -->
-  <div class="section-header" style="padding:24px 48px 18px;border-top:1px solid var(--rule)">
-    <div class="section-title">Incentive Uptake by Program</div>
-    <div class="section-hint">% of eligible agents · this month</div>
-  </div>
-  <div style="padding:28px 48px 36px">
-    <div class="chart-wrap" style="height:220px"><canvas id="incentiveChart"></canvas></div>
-  </div>
-
-</div>
-
-
-<!-- ══════════════════════ AGENTS ══════════════════════ -->
-<div class="view" id="view-agents">
-
-  <div class="agents-header">
+<!-- ══════════════ AGRIBUSINESS ══════════════ -->
+<div class="view" id="view-agribusiness">
+  <div class="sec-head">
     <div>
-      <div class="eyebrow">03 — Agent Directory</div>
-      <h2 style="font-family:var(--serif);font-size:28px;font-weight:400;letter-spacing:-0.4px">2,847 agents · 6 programs · 9 regions</h2>
+      <div class="sec-title">Agribusiness Flow</div>
+      <div style="font-size:13px;color:var(--ink2);margin-top:4px">Post a job → review a curated shortlist → contact recommended agents</div>
+    </div>
+    <div class="sec-hint">3 screens · click through to explore</div>
+  </div>
+
+  <!-- Screen 1: My Job Listings -->
+  <div class="demo-frame" id="ab-step-1">
+    <div class="demo-annotation">
+      <div class="step-trail">
+        <div class="step-node active" onclick="abStep(1)">My Jobs</div>
+        <div class="step-node" onclick="abStep(2)">Agent Shortlist</div>
+        <div class="step-node" onclick="abStep(3)">Agent Profile</div>
+      </div>
+      <div class="anno-step-label">Screen 01 of 03</div>
+      <div class="anno-title">Default landing: "My Job Listings" — not "Find an Agent"</div>
+      <div class="anno-body">The agribusiness starts with their active listings, not a search box. This reframes the task: instead of "go find someone", the platform says "here's the demand you've created — we're working on it for you."</div>
+      <div class="insight-block">
+        <div class="insight-label">Behavioural Insight</div>
+        <div class="insight-text">Starting with their own job listings rather than an agent directory anchors the agribusiness in their immediate need. It also signals the platform is already working — applications are accumulating.</div>
+      </div>
+      <div class="tactic-block">
+        <div class="tactic-label">Design Tactic</div>
+        <div class="tactic-text">Show application counts immediately ("287 Applicants · 52 Shortlisted") to signal platform effort. The number does the persuasion — it shows work has already been done on their behalf.</div>
+      </div>
+      <div class="anno-nav">
+        <button class="btn-primary" onclick="abStep(2)">Next: Agent Shortlist →</button>
+      </div>
+    </div>
+    <div class="demo-screen-wrap">
+      <div class="phone">
+        <div class="phone-bar"><span class="phone-time">9:41</span><span class="phone-icons">▲ ◈ ⬛</span></div>
+        <div class="phone-content">
+          <div class="screen active" id="ab-screen-1">
+            <div class="ab-header">
+              <div class="ab-logo-row">
+                <div class="ab-logo">agent<span>bi</span></div>
+                <div class="ab-icons">🔔 👤</div>
+              </div>
+              <div class="ab-nav">
+                <div class="ab-nav-item active">My Jobs</div>
+                <div class="ab-nav-item">Browse</div>
+                <div class="ab-nav-item">My Agents</div>
+                <div class="ab-nav-item">More</div>
+              </div>
+            </div>
+            <div class="ab-body">
+              <div class="ab-page-title">My Job Listings</div>
+              <div class="ab-page-sub">Manage your listings and applicants</div>
+              <button class="ab-post-btn">+ Post a Job</button>
+              <button class="ab-browse-btn">🔍 Browse Agents</button>
+              <div style="display:flex;gap:8px;margin-bottom:8px">
+                <span style="font-size:10px;background:var(--green);color:#fff;padding:3px 10px;border-radius:10px">● Active</span>
+                <span style="font-size:10px;color:#888;padding:3px 10px;border-radius:10px;border:1px solid #eee">Inactive</span>
+              </div>
+              <div class="job-card" style="cursor:pointer" onclick="abStep(2)">
+                <div class="job-card-row1">
+                  <div class="job-title">Maize Sales Agent</div>
+                  <div class="job-status active">Active · 2 days left</div>
+                </div>
+                <div class="job-meta">GreenFields Ltd</div>
+                <div class="job-tags">
+                  <span class="tag">Sales & Marketing</span>
+                  <span class="tag">🌽 Maize</span>
+                  <span class="tag">🥔 Potatoes</span>
+                  <span class="tag">🌾 Wheat</span>
+                </div>
+                <div class="job-meta" style="margin-top:5px">📍 Kajiado, Mavoko &nbsp; ⏱ 1–3 years</div>
+                <div class="job-footer">
+                  <span class="job-apps">📋 287 Applicants</span>
+                  <span class="job-shortlist">⭐ 52 Shortlisted</span>
+                </div>
+              </div>
+              <div class="job-card">
+                <div class="job-card-row1">
+                  <div class="job-title">Cotton Farm Specialist</div>
+                  <div class="job-status active">Active · 6 days left</div>
+                </div>
+                <div class="job-meta">GreenFields Ltd</div>
+                <div class="job-tags">
+                  <span class="tag">Operations</span>
+                  <span class="tag">🔵 Rice</span>
+                  <span class="tag">🫛 Peas</span>
+                  <span class="tag">Bartor</span>
+                </div>
+                <div class="job-footer">
+                  <span class="job-apps">📋 101 Applicants</span>
+                  <span class="job-shortlist">⭐ 23 Shortlisted</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 
-  <div class="filter-row">
-    <span class="filter-lbl">Filter</span>
-    <select class="sel">
-      <option>All programs</option>
-      <option>Apollo Agriculture</option>
-      <option>CHW Network</option>
-      <option>Clean Cooking</option>
-      <option>Last-Mile</option>
-    </select>
-    <select class="sel">
-      <option>All regions</option>
-      <option>Nairobi</option>
-      <option>Kisumu</option>
-      <option>Eldoret</option>
-      <option>Nakuru</option>
-    </select>
-    <select class="sel">
-      <option>All statuses</option>
-      <option>Active</option>
-      <option>At Risk</option>
-      <option>In Transition</option>
-      <option>Onboarding</option>
-    </select>
-    <div class="filter-spacer"></div>
-    <input class="search-box" type="text" placeholder="Search agents…">
+  <!-- Screen 2: Shortlist -->
+  <div class="demo-frame" id="ab-step-2" style="display:none">
+    <div class="demo-annotation">
+      <div class="step-trail">
+        <div class="step-node" onclick="abStep(1)">My Jobs</div>
+        <div class="step-node active" onclick="abStep(2)">Agent Shortlist</div>
+        <div class="step-node" onclick="abStep(3)">Agent Profile</div>
+      </div>
+      <div class="anno-step-label">Screen 02 of 03</div>
+      <div class="anno-title">"We reviewed 287 applicants and surfaced these 52."</div>
+      <div class="anno-body">The applicant pool page is where agribusinesses spend most of their time. The platform curates a shortlist but keeps the full list visible — this preserves the sense of control while dramatically reducing decision effort.</div>
+      <div class="insight-block">
+        <div class="insight-label">Labour Illusion — Behavioural Insight</div>
+        <div class="insight-text">Research shows platforms that show "we reviewed 287, surfaced 8" are rated as significantly more trustworthy than those that just show a list. The number is not decorative — it is the primary trust mechanism. Without it, the shortlist looks like it may just have been all candidates that applied.</div>
+      </div>
+      <div class="tactic-block">
+        <div class="tactic-label">Choice Architecture</div>
+        <div class="tactic-text">Curated shortlist shown by default (52 of 287). "See why" expandable explanations anchor each recommendation in stated priorities. Contact actions sit right next to each card with no friction.</div>
+      </div>
+      <div class="anno-nav">
+        <button class="btn-secondary" onclick="abStep(1)" style="margin-right:8px">← Back</button>
+        <button class="btn-primary" onclick="abStep(3)">Next: Agent Profile →</button>
+      </div>
+    </div>
+    <div class="demo-screen-wrap">
+      <div class="phone">
+        <div class="phone-bar"><span class="phone-time">9:41</span><span class="phone-icons">▲ ◈ ⬛</span></div>
+        <div class="phone-content">
+          <div class="shortlist-header">
+            <div class="shortlist-title">Maize Sales Agent</div>
+            <div class="shortlist-sub">287 Applications</div>
+            <div class="shortlist-learn" style="font-size:10px;color:#555">
+              We reviewed all applicants and shortlisted the most relevant agents based on experience, knowledge, and past performance.
+            </div>
+            <div class="tab-row">
+              <div class="tab-item active">Shortlisted (52)</div>
+              <div class="tab-item plain">All (287)</div>
+            </div>
+          </div>
+          <div class="agent-card" onclick="abStep(3)" style="cursor:pointer">
+            <div style="padding:10px 14px;border-bottom:1px solid #f5f5f5">
+              <div class="agent-card-row1">
+                <div class="agent-init">CO</div>
+                <div class="agent-name-block">
+                  <div class="agent-name">Chidi Okafor</div>
+                  <div class="agent-role">Crop Sales Specialist</div>
+                </div>
+                <div>
+                  <div class="match-pct">98%</div>
+                  <div class="see-why">See why ▾</div>
+                </div>
+              </div>
+              <div class="signal-row">
+                <span class="signal blue">Digital capability</span>
+                <span class="signal green">Takes Initiative</span>
+                <span class="signal green">Strong Local Network</span>
+              </div>
+              <div class="agent-meta-row">
+                <span>⏱ 3 years</span>
+                <span>📍 Kajiado</span>
+                <span>🌐 2 langs</span>
+                <span>🌽 Kamba</span>
+              </div>
+              <div class="ap-rec-by" style="margin:6px 0 0">
+                Recommended by <span class="rec-tag ab">Agribusinesses</span><span class="rec-tag com">Community</span>
+              </div>
+              <div class="agent-card-footer">
+                <button class="btn-contact">Contact Agent</button>
+                <button class="btn-remove">Not a fit</button>
+              </div>
+            </div>
+          </div>
+          <div class="agent-card">
+            <div style="padding:10px 14px;border-bottom:1px solid #f5f5f5">
+              <div class="agent-card-row1">
+                <div class="agent-init" style="background:#1565c0">CF</div>
+                <div class="agent-name-block">
+                  <div class="agent-name">Cotton Farm Specialist</div>
+                  <div class="agent-role">Crop Sales Specialist</div>
+                </div>
+                <div>
+                  <div class="match-pct" style="color:#1565c0">91%</div>
+                </div>
+              </div>
+              <div class="signal-row">
+                <span class="signal green">Strong Local Network</span>
+                <span class="signal blue">Takes Initiative</span>
+              </div>
+              <div class="agent-meta-row">
+                <span>⏱ 5+ years</span>
+                <span>📍 Nakuru</span>
+              </div>
+              <div class="agent-card-footer">
+                <button class="btn-contact">Contact Agent</button>
+                <button class="btn-remove">Not a fit</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
   </div>
 
-  <div class="agent-table-wrap">
-    <table class="agent-table">
-      <thead>
-        <tr>
-          <th>Agent</th>
-          <th>Program</th>
-          <th>Region</th>
-          <th>Status</th>
-          <th>Task Completion</th>
-          <th>Last Supervision</th>
-          <th>Incentive</th>
-          <th>Risk Score</th>
-        </tr>
-      </thead>
-      <tbody id="agentTableBody"></tbody>
-    </table>
+  <!-- Screen 3: Agent Profile -->
+  <div class="demo-frame" id="ab-step-3" style="display:none">
+    <div class="demo-annotation">
+      <div class="step-trail">
+        <div class="step-node" onclick="abStep(1)">My Jobs</div>
+        <div class="step-node" onclick="abStep(2)">Agent Shortlist</div>
+        <div class="step-node active" onclick="abStep(3)">Agent Profile</div>
+      </div>
+      <div class="anno-step-label">Screen 03 of 03</div>
+      <div class="anno-title">The platform makes its screening work visible</div>
+      <div class="anno-body">The agent profile shows not just who the person is, but why they were recommended — their match percentage anchored in the agribusiness's stated priorities, not a generic score.</div>
+      <div class="insight-block">
+        <div class="insight-label">Trust Calibration — Behavioural Insight</div>
+        <div class="insight-text">"For this role your selected priorities are: Strong Local Network, Product Knowledge, Strong Farmer Mobilisation." Tiered match labels (●●●●○ dots) replace raw rankings to keep shortlists manageable. "Not a good fit" affordances let agribusinesses shape what they see — giving them control rather than a black box.</div>
+      </div>
+      <div class="tactic-block">
+        <div class="tactic-label">Platform Rule</div>
+        <div class="tactic-text">Post-assignment: the agribusiness answers "Would you work with this agent again?" before posting the next job. Framed around their own future hiring, not a public review — this removes strategic under-rating risk while keeping the feedback loop intact.</div>
+      </div>
+      <div class="anno-nav">
+        <button class="btn-secondary" onclick="abStep(2)">← Back to shortlist</button>
+      </div>
+    </div>
+    <div class="demo-screen-wrap">
+      <div class="phone">
+        <div class="phone-bar"><span class="phone-time">9:41</span><span class="phone-icons">▲ ◈ ⬛</span></div>
+        <div class="phone-content">
+          <div class="ap-header">
+            <div class="ap-back">← Maize Sales Agent</div>
+            <div class="ap-name-row">
+              <div class="ap-avatar">CO</div>
+              <div>
+                <div class="ap-name">Chidi Okafor</div>
+                <div class="ap-role">Crop Sales Specialist</div>
+              </div>
+              <div style="margin-left:auto;text-align:right">
+                <div class="ap-match">98%</div>
+                <div class="ap-match-label">Match</div>
+              </div>
+            </div>
+          </div>
+          <div class="ap-body">
+            <div class="ap-section-title">For this role your selected priorities are</div>
+            <div class="ap-priority">
+              <div class="ap-dots"><div class="ap-dot"></div><div class="ap-dot"></div><div class="ap-dot"></div><div class="ap-dot"></div><div class="ap-dot"></div></div>
+              <span style="font-size:11px">Strong Local Network</span>
+            </div>
+            <div class="ap-priority">
+              <div class="ap-dots"><div class="ap-dot"></div><div class="ap-dot"></div><div class="ap-dot"></div><div class="ap-dot"></div><div class="ap-dot empty"></div></div>
+              <span style="font-size:11px">Product Knowledge</span>
+            </div>
+            <div class="ap-priority">
+              <div class="ap-dots"><div class="ap-dot"></div><div class="ap-dot"></div><div class="ap-dot"></div><div class="ap-dot empty"></div><div class="ap-dot empty"></div></div>
+              <span style="font-size:11px">Strong Farmer Mobilisation</span>
+            </div>
+            <div class="ap-section-title">Previous Experience</div>
+            <div class="ap-exp-row"><span>Sales & Marketing</span><span class="ap-exp-val">2–3 years</span></div>
+            <div class="ap-exp-row"><span>Fertiliser / Seeds</span><span class="ap-exp-val">2–3 years</span></div>
+            <div class="ap-exp-row"><span>Training / Extension</span><span class="ap-exp-val">&lt; 1 year</span></div>
+            <div class="ap-rec-by">
+              Recommended by <span class="rec-tag ab">Agribusinesses</span><span class="rec-tag com">Community</span>
+            </div>
+            <div class="ap-cta-row">
+              <button class="btn-contact" style="flex:1;padding:9px;font-size:11px">📞 Call</button>
+              <button class="btn-contact" style="flex:1;padding:9px;font-size:11px;background:#25D366">💬 WhatsApp</button>
+            </div>
+            <button class="btn-remove" style="width:100%;margin-top:8px;padding:8px;font-size:11px">Remove from list</button>
+          </div>
+        </div>
+      </div>
+    </div>
   </div>
-
 </div>
 
 
-<!-- ══════════════════════ TRANSITIONS ══════════════════════ -->
-<div class="view" id="view-transitions">
-
-  <div class="transitions-header">
-    <div class="eyebrow">04 — Workforce Transitions</div>
-    <h2 style="font-family:var(--serif);font-size:28px;font-weight:400;letter-spacing:-0.4px;margin-bottom:8px">Tracking agent remobilisation in real time</h2>
-    <p style="color:var(--ink2);font-size:14px;max-width:560px">When a program pivots — aid cuts, ministry directives, new roles — AgentBI tracks every agent through the transition: from role reassignment to first tasks in their new function.</p>
+<!-- ══════════════ AGENT ══════════════ -->
+<div class="view" id="view-agent">
+  <div class="sec-head">
+    <div>
+      <div class="sec-title">Agent Flow</div>
+      <div style="font-size:13px;color:var(--ink2);margin-top:4px">Browse jobs → apply → knowledge check → see your match score</div>
+    </div>
+    <div class="sec-hint">4 screens · click through to explore</div>
   </div>
 
-  <div class="t-meta-strip">
-    <div class="t-meta-cell">
-      <div class="t-meta-lbl">In Transition</div>
-      <div class="t-meta-val" style="color:var(--amber)">148</div>
-    </div>
-    <div class="t-meta-cell">
-      <div class="t-meta-lbl">Completed</div>
-      <div class="t-meta-val" style="color:var(--green)">91</div>
-    </div>
-    <div class="t-meta-cell">
-      <div class="t-meta-lbl">Stalled / At Risk</div>
-      <div class="t-meta-val" style="color:var(--red)">19</div>
-    </div>
-    <div class="t-meta-cell">
-      <div class="t-meta-lbl">Avg. Days to Complete</div>
-      <div class="t-meta-val">22d</div>
-    </div>
-    <div class="t-meta-cell">
-      <div class="t-meta-lbl">Retention Rate</div>
-      <div class="t-meta-val" style="color:var(--green)">83%</div>
-    </div>
-  </div>
-
-  <div class="t-two-col" style="border-bottom:1px solid var(--rule)">
-    <div style="border-right:1px solid var(--rule)">
-      <div class="section-header">
-        <div class="section-title">HIV Care → Integrated CHW Pipeline</div>
-        <div class="section-hint">PEPFAR wind-down remobilisation</div>
+  <!-- Screen 1: Find job -->
+  <div class="demo-frame" id="ag-step-1">
+    <div class="demo-annotation">
+      <div class="step-trail">
+        <div class="step-node active" onclick="agStep(1)">Find Job</div>
+        <div class="step-node" onclick="agStep(2)">About Your Work</div>
+        <div class="step-node" onclick="agStep(3)">Knowledge Check</div>
+        <div class="step-node" onclick="agStep(4)">Application Sent</div>
       </div>
-
-      <div class="funnel-row">
-        <div class="funnel-step-num">01</div>
-        <div class="funnel-label">
-          <div class="funnel-step-name">Role Reassignment</div>
-          <div class="funnel-step-desc">New program area confirmed in AgentOS</div>
-        </div>
-        <div class="funnel-right">
-          <div class="funnel-track"><div class="funnel-bar" style="width:100%"></div></div>
-          <div class="funnel-count mono-val">148/148</div>
-        </div>
+      <div class="anno-step-label">Screen 01 of 04</div>
+      <div class="anno-title">Show value before asking for effort</div>
+      <div class="anno-body">Agents browse real job opportunities before being asked for any profile information. Profile completion, references, and other effortful actions are deferred to the moment of application — when motivation is highest.</div>
+      <div class="insight-block">
+        <div class="insight-label">Behavioural Insight</div>
+        <div class="insight-text">Research shows job seekers rarely invest effort in profile-building before they see a relevant opportunity. Users switch from "search mode" to "application mode" only when they find a role they want. This is the motivation window — the platform asks for effort here, not before.</div>
       </div>
-
-      <div class="funnel-row">
-        <div class="funnel-step-num">02</div>
-        <div class="funnel-label">
-          <div class="funnel-step-name">Retraining Pathway Assigned</div>
-          <div class="funnel-step-desc">Learning modules + competency checklist</div>
-        </div>
-        <div class="funnel-right">
-          <div class="funnel-track"><div class="funnel-bar" style="width:89%"></div></div>
-          <div class="funnel-count mono-val">131/148</div>
-        </div>
+      <div class="tactic-block">
+        <div class="tactic-label">Design Tactic</div>
+        <div class="tactic-text">GreenFields Ltd is shown as a "Verified employer" with "87% of agents would work here again" and "12 agents hired last season" — social proof that builds trust in the opportunity before the agent commits to applying.</div>
       </div>
-
-      <div class="funnel-row">
-        <div class="funnel-step-num">03</div>
-        <div class="funnel-label">
-          <div class="funnel-step-name">Supervision Structure Updated</div>
-          <div class="funnel-step-desc">Assigned to new supervisor under integrated program</div>
-        </div>
-        <div class="funnel-right">
-          <div class="funnel-track"><div class="funnel-bar" style="width:76%"></div></div>
-          <div class="funnel-count mono-val">113/148</div>
-        </div>
-      </div>
-
-      <div class="funnel-row">
-        <div class="funnel-step-num">04</div>
-        <div class="funnel-label">
-          <div class="funnel-step-name">First Tasks Completed</div>
-          <div class="funnel-step-desc">≥3 tasks in new role within 14 days</div>
-        </div>
-        <div class="funnel-right">
-          <div class="funnel-track"><div class="funnel-bar" style="width:68%"></div></div>
-          <div class="funnel-count mono-val">101/148</div>
-        </div>
-      </div>
-
-      <div class="funnel-row">
-        <div class="funnel-step-num">05</div>
-        <div class="funnel-label">
-          <div class="funnel-step-name">Incentive Framework Active</div>
-          <div class="funnel-step-desc">Redeemed ≥1 incentive under new structure</div>
-        </div>
-        <div class="funnel-right">
-          <div class="funnel-track"><div class="funnel-bar" style="width:62%"></div></div>
-          <div class="funnel-count mono-val">91/148</div>
-        </div>
-      </div>
-
-      <div class="funnel-row" style="background:var(--green-tint)">
-        <div class="funnel-step-num" style="color:var(--green)">✓</div>
-        <div class="funnel-label">
-          <div class="funnel-step-name" style="color:var(--green)">Transition Complete</div>
-          <div class="funnel-step-desc">Fully operational in integrated role</div>
-        </div>
-        <div class="funnel-right">
-          <div class="funnel-track"><div class="funnel-bar" style="width:62%;background:var(--green)"></div></div>
-          <div class="funnel-count mono-val" style="color:var(--green)">91/148</div>
-        </div>
+      <div class="anno-nav">
+        <button class="btn-primary" onclick="agStep(2)">Next: About Your Work →</button>
       </div>
     </div>
-
-    <div style="padding:28px 36px">
-      <div class="section-title" style="margin-bottom:20px">Transition Velocity</div>
-      <div class="chart-wrap" style="height:160px;margin-bottom:28px"><canvas id="transitionChart"></canvas></div>
-
-      <div class="section-title" style="margin-bottom:14px">Stall Reasons — 19 agents</div>
-      <div style="display:flex;flex-direction:column;gap:12px">
-        <div>
-          <div style="display:flex;justify-content:space-between;margin-bottom:5px">
-            <span style="font-family:var(--mono);font-size:11px;color:var(--ink2)">No supervisor assigned</span>
-            <span class="mono-val" style="font-size:11px">9</span>
+    <div class="demo-screen-wrap">
+      <div class="phone">
+        <div class="phone-bar"><span class="phone-time">9:41</span><span class="phone-icons">▲ ◈ ⬛</span></div>
+        <div class="phone-content">
+          <div class="ag-header">
+            <div class="ag-header-top">
+              <div class="lang-row">
+                <div class="lang-btn active">English</div>
+                <div class="lang-btn">Kiswahili</div>
+              </div>
+              <div class="for-biz">For Agribusiness &gt;</div>
+            </div>
+            <div class="ag-search">
+              <span style="font-size:12px;color:#888">🔍</span>
+              <input placeholder="Search jobs by crop or location..." readonly>
+              <span style="font-size:12px;color:#888">⚙</span>
+            </div>
+            <div class="ag-tabs">
+              <div class="ag-tab active">Recent</div>
+              <div class="ag-tab">Sales</div>
+              <div class="ag-tab">Maize</div>
+              <div class="ag-tab">Ka...</div>
+            </div>
           </div>
-          <div class="region-track"><div class="region-fill" style="width:47%;background:var(--red)"></div></div>
-        </div>
-        <div>
-          <div style="display:flex;justify-content:space-between;margin-bottom:5px">
-            <span style="font-family:var(--mono);font-size:11px;color:var(--ink2)">Retraining gap</span>
-            <span class="mono-val" style="font-size:11px">6</span>
+          <div class="ag-body">
+            <div class="job-listing" onclick="agStep(2)" style="cursor:pointer">
+              <div class="jl-company">
+                <div class="jl-company-name">GreenFields Ltd</div>
+                <div class="jl-verified">✓</div>
+              </div>
+              <div class="jl-top">
+                <div class="jl-title">Crop Sales Specialist</div>
+                <span style="font-size:14px;color:#ccc">🔖</span>
+              </div>
+              <div class="jl-signals">
+                <div class="jl-signal"><div class="jl-dot green"></div> 87% of agents would work here again</div>
+              </div>
+              <div class="jl-signals">
+                <div class="jl-signal"><div class="jl-dot green"></div> 12 agents hired last season</div>
+              </div>
+              <div class="jl-tags">
+                <span class="jl-tag">Sales & Marketing</span>
+                <span class="jl-tag">🌽 Maize</span>
+                <span class="jl-tag">🥔 Potatoes</span>
+                <span class="jl-tag">🌾 Wheat</span>
+              </div>
+              <div class="jl-meta"><span>📍 Kajiado, Mavoko</span><span>⏱ 1–3 years</span></div>
+              <div class="jl-salary">KSh 35,000</div>
+              <button class="jl-apply-btn" onclick="event.stopPropagation();agStep(2)">Start Application</button>
+            </div>
+            <div class="job-listing">
+              <div class="jl-company"><div class="jl-company-name">Acre Africa</div><div class="jl-verified">✓</div></div>
+              <div class="jl-title">Insurance Field Agent</div>
+              <div class="jl-tags"><span class="jl-tag">Insurance</span><span class="jl-tag">🌱 Maize</span></div>
+              <div class="jl-meta"><span>📍 Nakuru</span><span>⏱ 6mo+</span></div>
+            </div>
           </div>
-          <div class="region-track"><div class="region-fill" style="width:32%;background:var(--amber)"></div></div>
-        </div>
-        <div>
-          <div style="display:flex;justify-content:space-between;margin-bottom:5px">
-            <span style="font-family:var(--mono);font-size:11px;color:var(--ink2)">Incentive payment delay</span>
-            <span class="mono-val" style="font-size:11px">4</span>
-          </div>
-          <div class="region-track"><div class="region-fill" style="width:21%;background:var(--amber)"></div></div>
         </div>
       </div>
     </div>
   </div>
 
+  <!-- Screen 2: About your work -->
+  <div class="demo-frame" id="ag-step-2" style="display:none">
+    <div class="demo-annotation">
+      <div class="step-trail">
+        <div class="step-node" onclick="agStep(1)">Find Job</div>
+        <div class="step-node active" onclick="agStep(2)">About Your Work</div>
+        <div class="step-node" onclick="agStep(3)">Knowledge Check</div>
+        <div class="step-node" onclick="agStep(4)">Application Sent</div>
+      </div>
+      <div class="anno-step-label">Screen 02 of 04</div>
+      <div class="anno-title">Profile-building at the moment of motivation</div>
+      <div class="anno-body">Profile completion happens during the application — when the agent already wants the job. The platform uses simple chip-select inputs (no open text) to keep cognitive load low. "This is only required the first time" removes anxiety about repeated effort.</div>
+      <div class="insight-block">
+        <div class="insight-label">Behavioural Insight — Reduce Cognitive Load</div>
+        <div class="insight-text">One question per screen, multiple-choice over open text, 6th-grade reading level. The application is split into simple profile inputs (Steps 1–5) and more engaging scenario questions — effort is distributed, not front-loaded.</div>
+      </div>
+      <div class="tactic-block">
+        <div class="tactic-label">Progress Effect</div>
+        <div class="tactic-text">Profile saved for future applications. The agent can return any time. This creates a "sunk cost" that works in their favour — each completed application makes the next one faster, increasing platform stickiness.</div>
+      </div>
+      <div class="anno-nav">
+        <button class="btn-secondary" onclick="agStep(1)" style="margin-right:8px">← Back</button>
+        <button class="btn-primary" onclick="agStep(3)">Next: Knowledge Check →</button>
+      </div>
+    </div>
+    <div class="demo-screen-wrap">
+      <div class="phone">
+        <div class="phone-bar"><span class="phone-time">9:41</span><span class="phone-icons">▲ ◈ ⬛</span></div>
+        <div class="phone-content">
+          <div class="step-header">
+            <div class="step-back">←</div>
+            <div style="font-family:var(--mono);font-size:10px;color:#888">Step 1/5</div>
+            <div class="step-back">✕</div>
+          </div>
+          <div class="step-progress-bar"><div class="step-fill" style="width:20%"></div></div>
+          <div class="step-body">
+            <div class="step-label">About your work</div>
+            <div class="step-q">Tell us about the kind of work you have done</div>
+            <div class="chip-grid" id="work-chips">
+              <div class="chip selected" onclick="toggleChip(this)">Sales & Marketing</div>
+              <div class="chip" onclick="toggleChip(this)">Training / Extension</div>
+              <div class="chip" onclick="toggleChip(this)">Input Distribution</div>
+              <div class="chip" onclick="toggleChip(this)">Crop Insurance</div>
+              <div class="chip" onclick="toggleChip(this)">Field Research</div>
+              <div class="chip" onclick="toggleChip(this)">Farmer Groups</div>
+            </div>
+            <div style="font-size:10px;color:#aaa;text-align:center;margin-bottom:12px">
+              <span style="color:var(--green)">ℹ</span> This is only required the first time. The platform saves this to build your profile.
+            </div>
+            <div class="auto-save-note">Your progress is automatically saved. You can return anytime under <span style="color:var(--green);font-weight:600">My Applications</span>.</div>
+            <button class="step-continue-btn" onclick="agStep(3)">Continue</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Screen 3: Knowledge check -->
+  <div class="demo-frame" id="ag-step-3" style="display:none">
+    <div class="demo-annotation">
+      <div class="step-trail">
+        <div class="step-node" onclick="agStep(1)">Find Job</div>
+        <div class="step-node" onclick="agStep(2)">About Your Work</div>
+        <div class="step-node active" onclick="agStep(3)">Knowledge Check</div>
+        <div class="step-node" onclick="agStep(4)">Application Sent</div>
+      </div>
+      <div class="anno-step-label">Screen 03 of 04</div>
+      <div class="anno-title">Lightweight signals differentiate candidates</div>
+      <div class="anno-body">In informal labour markets, employers have little information to distinguish applicants. Even small, structured signals significantly improve decision-making. Scenario-based questions reveal judgment under realistic field conditions — not just knowledge.</div>
+      <div class="insight-block">
+        <div class="insight-label">Behavioural Insight — Signal Architecture</div>
+        <div class="insight-text">Short, role-specific knowledge checks tied to crops or activities create simple, comparable signals of experience without long assessments. The questions rotate so agents cannot memorise answers — maintaining signal value over time.</div>
+      </div>
+      <div class="tactic-block">
+        <div class="tactic-label">Design Tactic</div>
+        <div class="tactic-text">Dark mode used for the knowledge check screen — IL research shows dark mode reduces distraction and increases focus for deliberate tasks requiring judgment. Light mode for quick profile inputs; dark mode for scenario questions.</div>
+      </div>
+      <div class="anno-nav">
+        <button class="btn-secondary" onclick="agStep(2)" style="margin-right:8px">← Back</button>
+        <button class="btn-primary" onclick="agStep(4)">Next: Application Sent →</button>
+      </div>
+    </div>
+    <div class="demo-screen-wrap">
+      <div class="phone">
+        <div class="phone-bar"><span class="phone-time">9:41</span><span class="phone-icons">▲ ◈ ⬛</span></div>
+        <div class="phone-content">
+          <div class="kc-header">
+            <div class="kc-back">←</div>
+            <div style="font-family:var(--mono);font-size:10px;color:#888">Question 2 of 2</div>
+            <div class="kc-close">✕</div>
+          </div>
+          <div style="padding:0 14px">
+            <div style="font-family:var(--mono);font-size:9px;color:var(--orange);letter-spacing:0.5px;margin-bottom:4px">Quiz / Agriculture Knowledge Check</div>
+            <div class="kc-progress"><div class="kc-fill" style="width:100%"></div></div>
+          </div>
+          <div class="kc-body">
+            <div class="kc-q-num" style="color:#888;font-size:10px;margin-bottom:8px">Question 2 of 2 · 100%</div>
+            <div class="kc-q">What is a common pest that affects maize crops?</div>
+            <div style="font-size:10px;color:#888;margin-bottom:10px">Select all that apply</div>
+            <div class="kc-option selected" onclick="toggleKC(this)">Fall armyworm</div>
+            <div class="kc-option" onclick="toggleKC(this)">Cotton bollworm</div>
+            <div class="kc-option" onclick="toggleKC(this)">Rice weevil</div>
+            <div class="kc-option" onclick="toggleKC(this)">Not sure</div>
+            <div style="font-size:9px;color:#888;margin-top:8px;font-style:italic">The questions will rotate, so agents cannot memorise the answers</div>
+            <button class="kc-submit" onclick="agStep(4)">Submit</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Screen 4: Application sent + match score -->
+  <div class="demo-frame" id="ag-step-4" style="display:none">
+    <div class="demo-annotation">
+      <div class="step-trail">
+        <div class="step-node" onclick="agStep(1)">Find Job</div>
+        <div class="step-node" onclick="agStep(2)">About Your Work</div>
+        <div class="step-node" onclick="agStep(3)">Knowledge Check</div>
+        <div class="step-node active" onclick="agStep(4)">Application Sent</div>
+      </div>
+      <div class="anno-step-label">Screen 04 of 04</div>
+      <div class="anno-title">The match score is revealed as a reward — and a guide</div>
+      <div class="anno-body">The agent sees their match score only after completing the application. This is a deliberate design choice: showing the score at the start would create anchoring and strategic behaviour. Revealed at the end, it functions as both a reward and an actionable guide for improvement.</div>
+      <div class="insight-block">
+        <div class="insight-label">Behavioural Insight — Salient Improvement Actions</div>
+        <div class="insight-text">Job seekers have limited attention and often don't know which actions improve their chances. Prompting improvements is most effective right after relevant actions — not at random points. The platform surfaces specific, actionable steps immediately after submission, when motivation is highest.</div>
+      </div>
+      <div class="tactic-block">
+        <div class="tactic-label">Reputation Loop</div>
+        <div class="tactic-text">Profile saved for future applications — the agent's next application is faster. Post-assignment, they receive a rehire signal that feeds back into their ranking. Every completed assignment is an opportunity to improve their position on future shortlists.</div>
+      </div>
+      <div class="anno-nav">
+        <button class="btn-secondary" onclick="agStep(3)">← Back</button>
+      </div>
+    </div>
+    <div class="demo-screen-wrap">
+      <div class="phone">
+        <div class="phone-bar"><span class="phone-time">9:41</span><span class="phone-icons">▲ ◈ ⬛</span></div>
+        <div class="phone-content">
+          <!-- Match score review -->
+          <div style="padding:14px">
+            <div class="step-progress-bar" style="margin-bottom:12px"><div class="step-fill" style="width:100%"></div></div>
+            <div style="font-size:11px;color:#888;margin-bottom:12px">Step 6/6 · Review Your Application · Check your details before you submit</div>
+            <div style="text-align:center;margin-bottom:12px">
+              <svg width="80" height="80" viewBox="0 0 80 80" class="match-circle-svg">
+                <circle cx="40" cy="40" r="34" fill="none" stroke="#eee" stroke-width="8"/>
+                <circle cx="40" cy="40" r="34" fill="none" stroke="#1a6b3a" stroke-width="8" stroke-dasharray="213.6" stroke-dashoffset="53.4" stroke-linecap="round"/>
+              </svg>
+              <div style="font-family:var(--mono);font-size:22px;font-weight:800;color:var(--green);margin-top:-50px;margin-bottom:40px">78%</div>
+            </div>
+            <div style="font-size:13px;font-weight:700;text-align:center;margin-top:4px;margin-bottom:2px">Your match score</div>
+            <div style="font-size:11px;color:var(--green);text-align:center;margin-bottom:12px">Good match! Improve your score to increase your chances.</div>
+            <div style="background:#f9f9f9;border-radius:8px;padding:10px 12px;margin-bottom:10px">
+              <div style="display:flex;justify-content:space-between;font-size:11px;font-weight:600;margin-bottom:6px">
+                <span>CV & Personal Details</span><span style="color:var(--green)">78% chance of getting job</span>
+              </div>
+              <div class="match-row"><span>Experience · Sales & Marketing</span><span class="match-check">✓</span></div>
+              <div class="match-row"><span>Experience · Sales & Marketing</span><span class="match-check">✓</span></div>
+              <div class="match-row"><span>Work location</span><span class="match-check">✓</span></div>
+            </div>
+            <button class="match-submit-btn" onclick="showSent()">Submit Application</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sent overlay (hidden initially) -->
+  <div id="sent-overlay" style="display:none">
+    <div class="demo-frame">
+      <div class="demo-annotation">
+        <div class="anno-step-label">Application submitted</div>
+        <div class="anno-title">Profile Insights Unlocked</div>
+        <div class="anno-body">After submitting, the agent sees their profile is now saved — future applications are faster. Similar jobs are surfaced immediately, keeping them engaged with the platform rather than returning to job boards.</div>
+        <div class="insight-block">
+          <div class="insight-label">Platform Learning</div>
+          <div class="insight-text">Every completed application generates data the platform needs: experience signals, scenario responses, contact behaviour, and eventually post-job feedback. The hiring flow creates the data rather than asking for it upfront.</div>
+        </div>
+        <div class="anno-nav">
+          <button class="btn-secondary" onclick="resetAgent()">← View flow again</button>
+        </div>
+      </div>
+      <div class="demo-screen-wrap">
+        <div class="phone">
+          <div class="phone-bar"><span class="phone-time">9:41</span><span class="phone-icons">▲ ◈ ⬛</span></div>
+          <div class="phone-content">
+            <div class="sent-screen">
+              <div class="sent-check">✓</div>
+              <div class="sent-title">Application sent!</div>
+              <div class="sent-sub">You'll hear from GreenFields if<br>you are selected.</div>
+              <div class="sent-insights">
+                <div class="sent-insights-title">🎉 Profile insights unlocked!</div>
+                <div class="sent-insights-body">You can now make applications faster!</div>
+                <button class="sent-profile-btn" style="margin-top:8px">Check out your profile</button>
+              </div>
+              <div class="similar-title">Similar jobs</div>
+              <div class="similar-card">
+                <div class="similar-company"><span style="width:14px;height:14px;background:var(--green);border-radius:2px;display:inline-block"></span> GreenFields Ltd <span style="color:var(--green)">✓</span></div>
+                <div class="similar-title-text">Crop Sales Specialist</div>
+                <div class="jl-tags" style="margin-bottom:4px"><span class="jl-tag">Sales & Marketing</span><span class="jl-tag">🌽 Maize</span></div>
+                <div style="font-size:10px;color:#888">📍 Kajiado, Nakuru</div>
+              </div>
+              <button class="see-more-btn">See more jobs</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
 </div>
 
 
-<!-- ══════════════════════ WHY ══════════════════════ -->
+<!-- ══════════════ WHY IT WORKS ══════════════ -->
 <div class="view" id="view-why">
-
-  <div class="why-header">
-    <div class="eyebrow">05 — The Problem</div>
-    <h2 style="font-family:var(--serif);font-size:32px;font-weight:400;letter-spacing:-0.5px;margin-bottom:8px">Why existing tools fail field workforce networks</h2>
-    <p style="color:var(--ink2);font-size:14px;max-width:560px">Every function that keeps an agent productive — onboarding, supervision, incentives, task management — runs in its own silo. No one has the whole picture. AgentBI is the whole picture.</p>
-  </div>
-
-  <div class="why-two-col">
-    <div class="why-col">
-      <div class="why-col-head">
-        <div class="why-col-title" style="color:var(--red)">Without AgentBI</div>
-      </div>
-      <div class="why-row"><div class="why-glyph">—</div><div>Onboarding tracked in a spreadsheet. No connection to task allocation or supervision structure.</div></div>
-      <div class="why-row"><div class="why-glyph">—</div><div>Supervision logs on paper forms, collected monthly, never connected to retention risk.</div></div>
-      <div class="why-row"><div class="why-glyph">—</div><div>Incentives managed by finance in a separate system — no link to performance data or role changes.</div></div>
-      <div class="why-row"><div class="why-glyph">—</div><div>Managers produce quarterly reports by stitching together exports from five different tools.</div></div>
-      <div class="why-row"><div class="why-glyph">—</div><div>When a workforce shock hits — aid cut, pivot, ministry directive — every system starts from scratch.</div></div>
-      <div class="why-row"><div class="why-glyph">—</div><div>No one can see which agents are about to drop off until they are already gone.</div></div>
-    </div>
-    <div class="why-col">
-      <div class="why-col-head">
-        <div class="why-col-title" style="color:var(--green)">With AgentBI</div>
-      </div>
-      <div class="why-row"><div class="why-glyph">→</div><div>Onboarding, tasks, supervision, and incentives flow through a single operational backbone. No manual stitching.</div></div>
-      <div class="why-row"><div class="why-glyph">→</div><div>Supervision coverage visible in real time. Gaps flagged automatically before they become retention problems.</div></div>
-      <div class="why-row"><div class="why-glyph">→</div><div>Incentive uptake tracked live. Dynamic structures respond to role changes and performance patterns automatically.</div></div>
-      <div class="why-row"><div class="why-glyph">→</div><div>Funders and ministries see a live dashboard, not a quarterly PDF. Full audit trail included.</div></div>
-      <div class="why-row"><div class="why-glyph">→</div><div>Workforce transitions managed end-to-end: role reassignment → retraining → supervision → first tasks → incentives.</div></div>
-      <div class="why-row"><div class="why-glyph">→</div><div>At-risk agents flagged 30 days before dropout using behavioural signals — task density, supervision gaps, incentive misses.</div></div>
+  <div class="sec-head">
+    <div>
+      <div class="sec-title">Why It Works — Behavioural Foundations</div>
+      <div style="font-size:13px;color:var(--ink2);margin-top:4px">Six streams of behavioural science shaped every design decision. Irrational Labs · Busara · CGIAR, 2026.</div>
     </div>
   </div>
 
-  <div class="why-bottom">
-    <div class="why-bottom-col">
-      <div class="section-title" style="margin-bottom:20px">The Evidence Base</div>
-      <div class="evidence-block">
-        <div class="evidence-src">EMBE Fieldwork — East Africa · 10+ years</div>
-        <div class="evidence-text">Attrition in field agent networks is predictable — and preventable — when the right signals are available to managers in time. AgentBI was built from this evidence base.</div>
-      </div>
-      <div class="evidence-block">
-        <div class="evidence-src">Apollo Agriculture Beta Integration</div>
-        <div class="evidence-text">AgentBI is live in beta with Apollo Agriculture. Initial results show 23% improvement in agent retention over 6 months compared to the prior management system.</div>
-      </div>
-      <div class="evidence-block">
-        <div class="evidence-src">Gates Foundation Grant — $15M Confirmed</div>
-        <div class="evidence-text">AgentOS (AgentBI's foundational platform) has secured a confirmed $15M grant from the Gates Foundation. Deployment begins May/June 2026.</div>
-      </div>
+  <!-- 3 Key Behaviors -->
+  <div class="behaviors-grid">
+    <div class="behavior-col">
+      <div class="behavior-num">01</div>
+      <div class="behavior-title">Posting and applying</div>
+      <div class="behavior-quote">"Agribusinesses post a real opportunity, and agents apply for a job — building their profile in the process."</div>
+      <div class="behavior-label">Why this is foundational</div>
+      <div class="behavior-desc">Without active opportunities, agents won't show up. Without agents responding, agribusinesses don't see value. Every screen is designed to encourage this loop on first use. Profile-building happens as a by-product, in the window of motivation.</div>
     </div>
-
-    <div class="why-bottom-col">
-      <div class="section-title" style="margin-bottom:20px">Why Now</div>
-      <div class="why-now-item">
-        <div class="why-now-num">01</div>
-        <div>
-          <div class="why-now-name">Aid cuts are forcing urgent remobilisation</div>
-          <div class="why-now-body">2 million CHWs in sub-Saharan Africa are being asked to pivot into new roles. The systems to manage that transition don't exist. AgentBI fills that gap right now.</div>
-        </div>
-      </div>
-      <div class="why-now-item">
-        <div class="why-now-num">02</div>
-        <div>
-          <div class="why-now-name">Africa's $4.3B/year CHW commitment</div>
-          <div class="why-now-body">Governments have committed to fully financing 2M community health workers. The infrastructure to manage, measure, and fund that workforce at scale is the critical missing piece.</div>
-        </div>
-      </div>
-      <div class="why-now-item">
-        <div class="why-now-num">03</div>
-        <div>
-          <div class="why-now-name">Built on DPI architecture</div>
-          <div class="why-now-body">Country-first in design, multi-country in architecture — modelled on MOSIP, UPI, and Estonia's X-Road. Each deployment makes the next faster and cheaper.</div>
-        </div>
-      </div>
+    <div class="behavior-col">
+      <div class="behavior-num">02</div>
+      <div class="behavior-title">Contacting recommended agents</div>
+      <div class="behavior-quote">"An agribusiness contacts at least one of the recommended agents from the shortlist."</div>
+      <div class="behavior-label">Why this is the trust-conversion moment</div>
+      <div class="behavior-desc">Looking at a shortlist is interest. Reaching out to a recommended agent is the first moment where agribusinesses act on the platform's recommendation, turning a suggestion into a real hiring decision.</div>
+    </div>
+    <div class="behavior-col">
+      <div class="behavior-num">03</div>
+      <div class="behavior-title">The rehire question</div>
+      <div class="behavior-quote">"After a completed assignment, the supervising agribusiness answers 'would you work with this agent again?' — yes or no."</div>
+      <div class="behavior-label">Why this is the learning behaviour</div>
+      <div class="behavior-desc">Rehire is intended to become one of the highest-value signals in the ranking architecture. Every answered rehire question helps sharpen the next season's shortlist. Without this loop, recommendations cannot improve meaningfully over time.</div>
     </div>
   </div>
 
+  <!-- 6 Design Principles -->
+  <div class="sec-head" style="border-top:1px solid var(--rule)">
+    <div class="sec-title">Six Interaction Design Principles</div>
+    <div class="sec-hint">How the product reduces cognitive effort and improves usability</div>
+  </div>
+  <div class="principles-grid">
+    <div class="principle-cell">
+      <div class="principle-num">01</div>
+      <div class="principle-title">Show value before asking for effort</div>
+      <div class="principle-body">Agents browse jobs before building a profile. Profile completion, references, and effortful actions are deferred to the moment of application, when motivation is highest.</div>
+    </div>
+    <div class="principle-cell">
+      <div class="principle-num">02</div>
+      <div class="principle-title">Make actions effortless</div>
+      <div class="principle-body">Simple inputs: multiple-choice questions, single-tap responses, and structured chip selections instead of open text. One question per screen, 6th-grade reading level throughout.</div>
+    </div>
+    <div class="principle-cell">
+      <div class="principle-num">03</div>
+      <div class="principle-title">Help users understand why recommendations appear</div>
+      <div class="principle-body">"Find agents for your need" reframes the agribusiness task around the outcome they want. Tiered match labels replace numerical rankings. "See why" explanations make the platform's logic legible rather than a black box.</div>
+    </div>
+    <div class="principle-cell">
+      <div class="principle-num">04</div>
+      <div class="principle-title">Frame decisions around the user's own interest</div>
+      <div class="principle-body">The rehire question is framed around the agribusiness's own future hiring, not a public recommendation — removing strategic under-rating risk. "Not a good fit" affordances give control without losing feedback.</div>
+    </div>
+    <div class="principle-cell">
+      <div class="principle-num">05</div>
+      <div class="principle-title">Use effort as a meaningful signal</div>
+      <div class="principle-body">Application effort is not removed entirely. Completion, follow-through, and responsiveness are useful indicators of reliability. Mandatory post-assignment feedback before posting the next job keeps the loop intact.</div>
+    </div>
+    <div class="principle-cell">
+      <div class="principle-num">06</div>
+      <div class="principle-title">Design for realistic data capture</div>
+      <div class="principle-body">Every signal shown in the product has a realistic collection path. The MVP avoids features that require agribusinesses to upload data they don't currently maintain — data is generated through normal use.</div>
+    </div>
+  </div>
 </div>
 
 
 <!-- ── FOOTER ─────────────────────────────────────────── -->
 <footer>
   <div class="footer-brand">AgentBI — by Nate</div>
-  <div class="footer-meta">nate@nate.studio · nishita@nate.studio</div>
-  <div class="footer-demo">Demo · Simulated Data · May 2026</div>
+  <div class="footer-meta">Irrational Labs · Busara · CGIAR · May 2026 · nate@nate.studio</div>
+  <div class="footer-demo">Demo · Simulated Data</div>
 </footer>
 
 
 <script>
-// ── VIEW SWITCHING ─────────────────────────────────────────
+// ── VIEWS ──────────────────────────────────────────────────
 function showView(id, btn) {
   document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
-  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.nav-pill').forEach(b => b.classList.remove('active'));
   document.getElementById('view-' + id).classList.add('active');
   if (btn) btn.classList.add('active');
-  if (id === 'programs'    && !window._cP) renderProgramCharts();
-  if (id === 'transitions' && !window._cT) renderTransitionCharts();
+  else document.querySelectorAll('.nav-pill').forEach(b => { if (b.textContent.toLowerCase().includes(id.substring(0,3))) b.classList.add('active'); });
 }
 
-// ── AGENT TABLE ────────────────────────────────────────────
-const agents = [
-  { name:'Agnes Ochieng',   init:'AO', prog:'CHW Network',      region:'Kisumu',   status:'at-risk',    tasks:24, lastSup:'18d ago', inc:'None',     risk:87 },
-  { name:'Moses Kipchoge',  init:'MK', prog:'Apollo Agric.',     region:'Eldoret',  status:'at-risk',    tasks:61, lastSup:'14d ago', inc:'Partial',  risk:74 },
-  { name:'Fatuma Njoroge',  init:'FN', prog:'CHW Network',      region:'Nakuru',   status:'at-risk',    tasks:29, lastSup:'21d ago', inc:'None',     risk:82 },
-  { name:'James Otieno',    init:'JO', prog:'HIV → Integrated', region:'Siaya',    status:'transition', tasks:40, lastSup:'9d ago',  inc:'Pending',  risk:68 },
-  { name:'Wambui Mwangi',  init:'WM', prog:'Apollo Agric.',     region:'Meru',     status:'onboarding', tasks:12, lastSup:'5d ago',  inc:'None',     risk:61 },
-  { name:'Daniel Karanja',  init:'DK', prog:'Last-Mile',         region:'Kiambu',   status:'active',     tasks:55, lastSup:'7d ago',  inc:'Redeemed', risk:41 },
-  { name:'Grace Auma',      init:'GA', prog:'Clean Cooking',     region:'Kisumu',   status:'active',     tasks:88, lastSup:'4d ago',  inc:'Redeemed', risk:9  },
-  { name:'Peter Mutua',     init:'PM', prog:'Apollo Agric.',     region:'Machakos', status:'active',     tasks:91, lastSup:'2d ago',  inc:'Redeemed', risk:6  },
-  { name:'Amina Hassan',    init:'AH', prog:'CHW Network',      region:'Mombasa',  status:'active',     tasks:79, lastSup:'6d ago',  inc:'Redeemed', risk:14 },
-  { name:'John Kamau',      init:'JK', prog:'Hybrid Seed',       region:'Eldoret',  status:'active',     tasks:94, lastSup:'3d ago',  inc:'Redeemed', risk:4  },
-  { name:'Mary Akinyi',     init:'MA', prog:'CHW Network',      region:'Kisumu',   status:'transition', tasks:47, lastSup:'8d ago',  inc:'Partial',  risk:55 },
-  { name:'Samuel Waweru',   init:'SW', prog:'Last-Mile',         region:'Nairobi',  status:'active',     tasks:83, lastSup:'5d ago',  inc:'Redeemed', risk:12 },
-  { name:'Esther Chebet',   init:'EC', prog:'Apollo Agric.',     region:'Uasin G.', status:'active',     tasks:76, lastSup:'4d ago',  inc:'Redeemed', risk:18 },
-  { name:'Kevin Omondi',    init:'KO', prog:'Clean Cooking',     region:'Siaya',    status:'at-risk',    tasks:33, lastSup:'16d ago', inc:'None',     risk:71 },
-  { name:'Naomi Wanjiru',   init:'NW', prog:'HIV → Integrated', region:'Nairobi',  status:'transition', tasks:52, lastSup:'7d ago',  inc:'Partial',  risk:49 },
-];
-
-(function buildTable() {
-  const tbody = document.getElementById('agentTableBody');
-  const statusBadge = {
-    'active':     '<span class="badge badge-active">Active</span>',
-    'at-risk':    '<span class="badge badge-risk">At Risk</span>',
-    'transition': '<span class="badge badge-transition">Transition</span>',
-    'onboarding': '<span class="badge badge-onboarding">Onboarding</span>',
-  };
-  const incBadge = {
-    'Redeemed': '<span class="badge badge-active">Redeemed</span>',
-    'Partial':  '<span class="badge badge-transition">Partial</span>',
-    'Pending':  '<span class="badge badge-onboarding">Pending</span>',
-    'None':     '<span style="color:var(--ink4);font-family:var(--mono);font-size:11px">—</span>',
-  };
-  tbody.innerHTML = agents.map(a => {
-    const tc = a.tasks > 70 ? 'var(--green)' : a.tasks > 40 ? 'var(--amber)' : 'var(--red)';
-    const rc = a.risk > 70 ? 'var(--red)' : a.risk > 50 ? 'var(--amber)' : 'var(--green)';
-    return `<tr>
-      <td><div class="agent-name-cell"><div class="a-init">${a.init}</div><span style="font-weight:500">${a.name}</span></div></td>
-      <td><span style="font-family:var(--mono);font-size:11px;color:var(--ink2)">${a.prog}</span></td>
-      <td><span style="font-family:var(--mono);font-size:11px">${a.region}</span></td>
-      <td>${statusBadge[a.status]}</td>
-      <td><div class="score-inline"><div class="score-track"><div class="score-fill" style="width:${a.tasks}%;background:${tc}"></div></div><span class="mono-val" style="font-size:11px;color:${tc}">${a.tasks}%</span></div></td>
-      <td><span style="font-family:var(--mono);font-size:11px;color:${parseInt(a.lastSup)>12?'var(--red)':'var(--ink3)'}">${a.lastSup}</span></td>
-      <td>${incBadge[a.inc]}</td>
-      <td><div class="score-inline"><div class="score-track"><div class="score-fill" style="width:${a.risk}%;background:${rc}"></div></div><span class="mono-val" style="font-size:11px;color:${rc}">${a.risk}</span></div></td>
-    </tr>`;
-  }).join('');
-})();
-
-// ── CHART DEFAULTS ─────────────────────────────────────────
-Chart.defaults.color = '#7a766a';
-Chart.defaults.borderColor = '#e2ddd5';
-Chart.defaults.font.family = "'JetBrains Mono', monospace";
-Chart.defaults.font.size = 10;
-
-// ── OVERVIEW CHARTS ────────────────────────────────────────
-(function renderOverviewCharts() {
-  const months = ['Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec','Jan','Feb','Mar','Apr','May'];
-
-  new Chart(document.getElementById('activityChart').getContext('2d'), {
-    type: 'line',
-    data: {
-      labels: months,
-      datasets: [
-        { label:'Tasks Completed',    data:[1840,1920,2010,2180,2240,2300,2190,2350,2410,2480,2380,2520,2610,2720,2847], borderColor:'#111008', backgroundColor:'rgba(17,16,8,0.04)', tension:0.4, fill:true, pointRadius:0, borderWidth:1.5 },
-        { label:'Supervision Visits', data:[1100,1160,1240,1300,1380,1290,1350,1420,1390,1460,1380,1410,1470,1510,1820], borderColor:'#8a6200', backgroundColor:'rgba(138,98,0,0.03)', tension:0.4, fill:true, pointRadius:0, borderWidth:1.5 },
-        { label:'Incentives Redeemed',data:[920,980,1020,1090,1140,1080,1150,1190,1210,1280,1240,1310,1370,1430,2020],  borderColor:'#2d6b40', backgroundColor:'rgba(45,107,64,0.03)',   tension:0.4, fill:true, pointRadius:0, borderWidth:1.5 },
-      ]
-    },
-    options: {
-      responsive:true, maintainAspectRatio:false,
-      plugins:{ legend:{ position:'top', labels:{ boxWidth:10, padding:16, font:{size:10} } }, tooltip:{ mode:'index', intersect:false } },
-      scales:{ x:{ grid:{display:false} }, y:{ grid:{color:'#f0ece5'}, beginAtZero:false } }
-    }
+// ── AGRIBUSINESS STEPS ─────────────────────────────────────
+function abStep(n) {
+  [1,2,3].forEach(i => {
+    const el = document.getElementById('ab-step-' + i);
+    if (el) el.style.display = (i === n) ? 'grid' : 'none';
   });
-
-  new Chart(document.getElementById('regionChart').getContext('2d'), {
-    type:'bar',
-    data:{
-      labels:['Nairobi','Mombasa','Kisumu','Eldoret','Nakuru','Kiambu','Siaya','Migori','Meru'],
-      datasets:[{ label:'Task Completion %', data:[84,79,71,68,74,81,62,59,77], backgroundColor:['#2d6b40','#2d6b40','#8a6200','#8a6200','#8a6200','#2d6b40','#b02d1e','#b02d1e','#2d6b40'], borderRadius:2, borderSkipped:false }]
-    },
-    options:{
-      responsive:true, maintainAspectRatio:false,
-      plugins:{ legend:{display:false}, tooltip:{ callbacks:{ label:(c)=>` ${c.parsed.y}% completion` } } },
-      scales:{ x:{grid:{display:false}}, y:{grid:{color:'#f0ece5'}, ticks:{callback:v=>v+'%'}, max:100, min:40 } }
-    }
-  });
-})();
-
-function renderProgramCharts() {
-  window._cP = true;
-  new Chart(document.getElementById('incentiveChart').getContext('2d'), {
-    type:'bar',
-    data:{
-      labels:['Apollo Agriculture','CHW Network','Clean Cooking','Last-Mile','HIV → Integrated','Hybrid Seed'],
-      datasets:[
-        { label:'Redeemed',   data:[79,68,74,82,41,91], backgroundColor:'#2d6b40', borderRadius:2, borderSkipped:false },
-        { label:'Partial',    data:[11,14,12,8,21,7],   backgroundColor:'#8a6200', borderRadius:2, borderSkipped:false },
-        { label:'Not taken',  data:[10,18,14,10,38,2],  backgroundColor:'#e2ddd5', borderRadius:2, borderSkipped:false },
-      ]
-    },
-    options:{
-      responsive:true, maintainAspectRatio:false,
-      plugins:{ legend:{ position:'top', labels:{boxWidth:10,padding:16,font:{size:10}} }, tooltip:{mode:'index',intersect:false} },
-      scales:{ x:{stacked:true,grid:{display:false}}, y:{stacked:true,grid:{color:'#f0ece5'}, ticks:{callback:v=>v+'%'}, max:100 } }
-    }
+  // Update step trail in all frames
+  document.querySelectorAll('#view-agribusiness .step-trail').forEach(trail => {
+    trail.querySelectorAll('.step-node').forEach((node, idx) => {
+      node.classList.toggle('active', idx + 1 === n);
+    });
   });
 }
 
-function renderTransitionCharts() {
-  window._cT = true;
-  new Chart(document.getElementById('transitionChart').getContext('2d'), {
-    type:'bar',
-    data:{
-      labels:['Wk 1','Wk 2','Wk 3','Wk 4','Wk 5','Wk 6','Wk 7','Wk 8'],
-      datasets:[{ label:'Agents completing transition', data:[4,7,9,12,16,14,18,11], backgroundColor:'#111008', borderRadius:2, borderSkipped:false }]
-    },
-    options:{
-      responsive:true, maintainAspectRatio:false,
-      plugins:{ legend:{display:false} },
-      scales:{ x:{grid:{display:false}}, y:{grid:{color:'#f0ece5'}, beginAtZero:true } }
-    }
+// ── AGENT STEPS ────────────────────────────────────────────
+function agStep(n) {
+  document.getElementById('sent-overlay').style.display = 'none';
+  [1,2,3,4].forEach(i => {
+    const el = document.getElementById('ag-step-' + i);
+    if (el) el.style.display = (i === n) ? 'grid' : 'none';
   });
+  document.querySelectorAll('#view-agent .step-trail').forEach(trail => {
+    trail.querySelectorAll('.step-node').forEach((node, idx) => {
+      node.classList.toggle('active', idx + 1 === n);
+    });
+  });
+}
+
+function showSent() {
+  [1,2,3,4].forEach(i => {
+    const el = document.getElementById('ag-step-' + i);
+    if (el) el.style.display = 'none';
+  });
+  document.getElementById('sent-overlay').style.display = 'block';
+}
+
+function resetAgent() {
+  document.getElementById('sent-overlay').style.display = 'none';
+  agStep(1);
+}
+
+// ── CHIPS ──────────────────────────────────────────────────
+function toggleChip(el) { el.classList.toggle('selected'); }
+function toggleKC(el) {
+  el.closest('.phone-content').querySelectorAll('.kc-option').forEach(o => o.classList.remove('selected'));
+  el.classList.add('selected');
 }
 </script>
 
